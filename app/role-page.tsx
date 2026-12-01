@@ -66,7 +66,7 @@ function Screenshot({ shot, eager = false }: { shot: Shot; eager?: boolean }) {
 export default function RolePage({ id, copy: c }: { id: RoleId; copy: RoleCopy }) {
   const look = LOOK[id]
   const button = (
-    <a href={look.href} className={`inline-block rounded-lg px-7 py-4 text-lg font-semibold text-on-accent hover:brightness-110 ${look.fill}`}>{c.cta}</a>
+    <a href={look.href} className={`inline-flex items-center min-h-14 rounded-none px-7 text-lg font-bold text-on-accent hover:brightness-110 ${look.fill}`}>{c.cta}</a>
   )
   return (
     <>

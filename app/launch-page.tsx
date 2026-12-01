@@ -1,65 +1,151 @@
 import copy from './_copy/launch.json'
 import { headlineOf } from './launch'
 import ComingSoon from './launch-soon'
+import SignUpCard from './launch-signup'
+import { SiteHeader } from './site-parts'
 
-// The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026). The whole page: the headline,
-// a button per role, what it does during the match and afterwards, the coming-soon line, and a footer with the free
-// tools, Privacy and Terms. Every word is in _copy/launch.json; the headline is one number there.
+// The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov
+// 2026, option C: strong colour, sharp lines, a big photo with the sign-up card on it). Its main goal is sign-up.
+// Top to bottom: the shared navy header; the hero (the photo, the headline, the line, the sign-up card); During the
+// match (white); Afterwards (navy); Any shot (white); For coaches (copper); the credit (navy, slim); Coming soon
+// (black); Ready when you are (navy, the same card); the footer. Every word is in _copy/launch.json.
 //
-// Light and dark: [data-launch] on the page turns on the dark tokens for a device set to dark (globals.css). The rest
-// of the site stays light.
-const FILL: Record<string, string> = {
-  player: 'bg-accent text-on-accent',
-  coach: 'bg-accent-2 text-on-accent',
+// Light and dark: [data-launch] on the page; on a device set to dark the white bands go to the dark panel with light
+// words (globals.css --lp-*); the photo, the navy, copper and black bands and the white card stay as they are.
+const S = copy.sections
+type Shot = { src: string; width: number; height: number; alt: string; phone?: boolean; watch?: boolean }
+type Band = 'white' | 'navy' | 'copper'
+
+// Each band's colours: its ground and words, the small caps line over the heading, the rule under it, the frames.
+const BAND: Record<Band, { ground: string; kicker: string; rule: string; frame: string; line: string }> = {
+  white: { ground: 'bg-lp-band text-lp-text', kicker: 'text-lp-kicker', rule: 'bg-copper', frame: 'border-lp-line', line: 'text-lp-text' },
+  navy: { ground: 'bg-navy text-paper', kicker: 'text-copper-light', rule: 'bg-copper', frame: 'border-paper', line: 'text-paper' },
+  copper: { ground: 'bg-copper text-paper', kicker: 'text-paper', rule: 'bg-ink', frame: 'border-ink', line: 'text-paper' },
 }
-const row = 'py-6 sm:py-7 border-b border-edge sm:grid sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6 sm:items-baseline'
-// The small print rule (padel-coach-src tweaks 6): nothing under 14 px on a phone; 12 px from sm up, as before.
-const label = 'font-mono text-sm sm:text-xs uppercase tracking-[0.14em] text-muted'
-const foot = 'inline-flex items-center min-h-11 sm:min-h-0 hover:text-text'
+const kicker = 'text-sm font-bold uppercase tracking-[0.14em]'
+const h2 = 'mt-3 text-[34px] sm:text-5xl font-bold tracking-tight leading-[1.05] text-balance'
+const rule = 'mt-5 block h-1.5 w-20'
+
+// The pictures: a desktop screen in a square 2 px frame; a phone in a plain phone outline; the watch face in a square
+// frame. Lazy (none is above the fold), with their own sizes so nothing jumps while they load.
+function Picture({ shot, frame }: { shot: Shot; frame: string }) {
+  if (shot.phone) return (
+    <div data-shot="phone" className={`w-[176px] sm:w-[240px] shrink-0 rounded-[30px] sm:rounded-[34px] border-2 ${frame} p-1.5 sm:p-2`}>
+      <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" className="block w-full h-auto rounded-[23px] sm:rounded-[26px]" />
+    </div>
+  )
+  if (shot.watch) return (
+    <div data-shot="watch" className={`w-[120px] sm:w-[180px] shrink-0 border-2 ${frame} bg-ink`}>
+      <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" className="block w-full h-auto" />
+    </div>
+  )
+  return (
+    <div data-shot="screen" className={`border-2 ${frame} bg-ink`}>
+      <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" className="block w-full h-auto" />
+    </div>
+  )
+}
+
+function Feature({ s, band, flip = false }: { s: (typeof S)[number]; band: Band; flip?: boolean }) {
+  const b = BAND[band]
+  const shots = s.shots as Shot[]
+  const pics = shots.length > 1
+    ? <div className="flex items-start justify-center gap-4 sm:gap-8">{shots.map((x) => <Picture key={x.src} shot={x} frame={b.frame} />)}</div>
+    : <Picture shot={shots[0]} frame={b.frame} />
+  return (
+    <section id={s.id} data-band={band} aria-labelledby={`${s.id}-title`} className={`${b.ground} py-16 sm:py-24 scroll-mt-16`}>
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 grid gap-10 md:gap-14 md:grid-cols-2 md:items-center">
+        <div className={flip ? 'md:order-2' : ''}>
+          <p className={`${kicker} ${b.kicker}`}>{s.kicker}</p>
+          <h2 id={`${s.id}-title`} className={h2}>{s.title}</h2>
+          <span aria-hidden="true" className={`${rule} ${b.rule}`} />
+          <p className={`mt-6 max-w-md text-lg leading-relaxed ${b.line}`}>{s.line}</p>
+        </div>
+        <div className={flip ? 'md:order-1' : ''}>{pics}</div>
+      </div>
+    </section>
+  )
+}
+
+const HERO = '/images/launch/hero'
+// The photo is cut to fill the hero (object-fit cover), which is taller than the photo's own shape, so it is drawn wider
+// than the window: sizes says so, and the browser picks a file with enough pixels (never one stretched up).
+const sizes = '(min-width: 768px) 170vw, 220vw'
+const set = (ext: string) => [800, 1350, 2560].map((w) => `${HERO}-${w}.${ext} ${w}w`).join(', ')
 
 export default function LaunchPage() {
+  const H = copy.hero
   return (
-    <div data-launch className="min-h-screen flex flex-col">
-      <header className="mx-auto w-full max-w-3xl px-6 pt-5 flex items-center gap-3">
-        {/* The mark for each set: the site's own icon in light, the white mark on a device set to dark. */}
-        <img src="/icon-192.png" alt="" width={32} height={32} className="h-8 w-8 dark:hidden" />
-        <img src="/logo-mark.png" alt="" width={32} height={32} className="hidden h-8 w-8 object-contain dark:block" />
-        <span className="text-lg font-bold tracking-tight">The Padel Doc</span>
-        <a href="/signin" className="ml-auto inline-flex items-center min-h-11 text-base text-muted hover:text-text">{copy.signIn}</a>
-      </header>
+    <div data-launch className="min-h-screen flex flex-col bg-lp-band text-lp-text">
+      <SiteHeader signupHref="#sign-up" coaches="#for-coaches" />
 
-      <div className="mx-auto w-full max-w-3xl px-6 flex-1">
-        <h1 data-launch-headline className="mt-14 sm:mt-28 text-[40px] sm:text-6xl font-bold tracking-tight leading-[1.05] text-balance">{headlineOf(copy)}</h1>
-        <nav aria-label="Set up an account" className="mt-8 sm:mt-10 grid grid-cols-1 sm:flex gap-3">
-          {copy.roles.map((r) => (
-            <a key={r.id} href={r.href} data-launch-role={r.id}
-              className={`inline-flex items-center justify-center min-h-14 rounded-lg px-8 text-lg font-semibold hover:brightness-110 ${FILL[r.id]}`}>{r.label}</a>
-          ))}
-        </nav>
-
-        <dl className="mt-14 sm:mt-24 border-t border-edge">
-          {copy.rows.map((r) => (
-            <div key={r.label} className={row}>
-              <dt className={label}>{r.label}</dt>
-              <dd className="mt-2 sm:mt-0 text-2xl sm:text-[28px] font-medium leading-snug">{r.line}</dd>
-            </div>
-          ))}
-          <div className={row}>
-            <dt className={label}>{copy.soon.label}</dt>
-            <dd className="mt-1 sm:mt-0"><ComingSoon /></dd>
-          </div>
-        </dl>
-      </div>
-
-      {/* A phone: the free tools on their rows, then Privacy and Terms on their own. sm and up: one row. */}
-      <footer className="mx-auto w-full max-w-3xl px-6 pt-8 sm:pt-10 pb-12 text-sm text-muted sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
-        <div className="flex flex-wrap items-center gap-x-6 sm:contents">
-          <span className="w-full sm:w-auto">{copy.footer.tools}</span>
-          {copy.footer.links.map((l) => <a key={l.href} href={l.href} className={foot}>{l.name}</a>)}
+      {/* The hero. A phone: the headline over the photo, the line and the card under it on navy. md and up: the photo
+          under it all, the words left and the card right. The photo is the page's one picture above the fold: eager,
+          high priority, AVIF with a JPEG for the rest. */}
+      <section data-hero aria-labelledby="hero-title" className="relative isolate bg-navy text-paper">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[380px] sm:h-[440px] md:h-full overflow-hidden">
+          <picture>
+            <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
+            <img src={`${HERO}-1350.jpg`} srcSet={set('jpg')} sizes={sizes} alt={H.photoAlt} width={2576} height={1093}
+              fetchPriority="high" decoding="async" className="h-full w-full object-cover object-[38%_center]" />
+          </picture>
+          {/* The light navy shade: enough under the words for them to read, the players still clear. */}
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(14,34,64,0.35)_0%,rgba(14,34,64,0.55)_60%,rgba(14,34,64,0.95)_100%)] md:bg-[linear-gradient(90deg,rgba(14,34,64,0.88)_0%,rgba(14,34,64,0.62)_45%,rgba(14,34,64,0.25)_100%)]" />
         </div>
-        <span aria-hidden="true" className="hidden sm:inline">·</span>
-        <div className="mt-3 flex flex-wrap items-center gap-x-6 sm:mt-0 sm:contents">
-          {copy.footer.legal.map((l) => <a key={l.href} href={l.href} className={foot}>{l.name}</a>)}
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 md:py-20 lg:py-24 md:grid md:grid-cols-[minmax(0,1fr)_400px] lg:grid-cols-[minmax(0,1fr)_430px] md:gap-12 md:items-center">
+          <div>
+            <div className="min-h-[380px] sm:min-h-[440px] md:min-h-0 flex flex-col justify-end pb-6 md:pb-0">
+              {/* The small caps line on a solid navy strip: small words over a bright photo never fall under AA. */}
+              <p className="flex"><span data-hero-category className="bg-navy px-2.5 py-1.5 text-[13px] sm:text-sm font-bold uppercase tracking-[0.14em] text-paper">{H.category}</span></p>
+              <h1 id="hero-title" data-launch-headline className="mt-3 text-[44px] sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.02] text-balance [text-shadow:0_2px_18px_rgba(14,34,64,0.6)]">{headlineOf(copy)}</h1>
+              <span aria-hidden="true" className={`${rule} bg-copper`} />
+            </div>
+            <p data-hero-line className="pt-1 md:pt-6 max-w-xl text-lg sm:text-xl leading-relaxed text-paper">{H.line}</p>
+          </div>
+          <div className="mt-8 md:mt-0 pb-10 md:pb-0">
+            <SignUpCard id="sign-up" />
+          </div>
+        </div>
+      </section>
+
+      <Feature s={S[0]} band="white" />
+      <Feature s={S[1]} band="navy" flip />
+      <Feature s={S[2]} band="white" />
+      <Feature s={S[3]} band="copper" flip />
+
+      <section data-band="credit" className="bg-navy text-paper border-t-2 border-ink">
+        <p className="mx-auto max-w-6xl px-5 sm:px-6 py-6 text-base sm:text-lg font-semibold">{copy.credit}</p>
+      </section>
+
+      <section data-band="soon" aria-labelledby="soon-title" className="bg-ink text-paper border-b-4 border-copper">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 py-8 grid gap-4">
+          <p className="text-lg leading-relaxed">
+            <span id="soon-title" className="font-bold text-copper-light">{copy.soon.label}:</span> {copy.soon.line}
+          </p>
+          <ComingSoon />
+        </div>
+      </section>
+
+      <section data-band="closing" aria-labelledby="closing-title" className="bg-navy text-paper py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 grid gap-10 md:grid-cols-[minmax(0,1fr)_400px] lg:grid-cols-[minmax(0,1fr)_430px] md:gap-12 md:items-center">
+          <div>
+            <h2 id="closing-title" className="text-[40px] sm:text-6xl font-bold tracking-tight leading-[1.02] text-balance">{copy.closing.title}</h2>
+            <span aria-hidden="true" className={`${rule} bg-copper`} />
+            <p className="mt-6 max-w-md text-lg leading-relaxed">{copy.closing.line}</p>
+          </div>
+          <SignUpCard id="sign-up-again" />
+        </div>
+      </section>
+
+      {/* The footer: the free tools on the left, Privacy and Terms on the right; on a phone each group its own rows. */}
+      <footer data-launch-footer className="bg-navy text-navy-muted border-t border-paper/15">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 py-6 text-sm sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <nav aria-label={copy.footer.tools} className="flex flex-wrap items-center gap-x-6">
+            {copy.footer.links.map((l) => <a key={l.href} href={l.href} className="inline-flex items-center justify-center min-h-11 min-w-11 font-semibold hover:text-paper hover:underline underline-offset-4">{l.name}</a>)}
+          </nav>
+          <div className="flex flex-wrap items-center gap-x-6">
+            {copy.footer.legal.map((l) => <a key={l.href} href={l.href} className="inline-flex items-center justify-center min-h-11 min-w-11 font-semibold hover:text-paper hover:underline underline-offset-4">{l.name}</a>)}
+          </div>
         </div>
       </footer>
     </div>

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { tools } from '../../tools-data'
 import { Footer, SiteHeader } from '../../site-parts'
 import UsedByStrip from '../../used-by-strip'
+import { BTN_PRIMARY, BTN_BIG } from '../../ui'
 
 export function generateStaticParams() {
   return tools.map((t) => ({ slug: t.slug }))
@@ -32,9 +33,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           <h1 className="mt-3 text-5xl sm:text-6xl font-bold tracking-tight leading-[1.02]">{t.name}</h1>
           <p className="mt-5 text-xl text-text/85 leading-relaxed max-w-prose">{t.line}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href={t.href} className={`${t.laptop ? 'hidden sm:inline-block' : 'inline-block'} font-medium bg-accent text-on-accent rounded px-5 py-3 hover:brightness-110`}>
-              {open}
-            </a>
+            <span className={t.laptop ? 'hidden sm:inline-flex' : 'inline-flex'}>
+              <a href={t.href} className={`${BTN_PRIMARY} ${BTN_BIG}`}>{open}</a>
+            </span>
             <span className="text-sm text-muted">{t.cta ? t.cta.note : 'Free, no account needed.'}</span>
           </div>
           {t.signIn && (

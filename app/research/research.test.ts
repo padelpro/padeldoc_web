@@ -247,11 +247,11 @@ test('links in: the top bar and the footer; on the demo, thepadeldoc.com\'s page
   assert.equal(researchHref(true), `${MAIN_SITE}/research`)
   assert.ok(DEMO_MOVED.includes('/research') && DEMO_MOVED.includes('/research/:path*'))
   const parts = readFileSync(join(root, 'app', 'site-parts.tsx'), 'utf8')
-  assert.match(parts, /href=\{research\.href\}>\{research\.label\}<\/a>/)          // the footer
-  assert.match(parts, /<HeaderAccount research=\{research\} back=\{back\} \/>/)   // the top bar
-  assert.match(parts, /<HeaderAccount big research=\{research\} back=\{back\} \/>/)
-  const header = readFileSync(join(root, 'app', 'signed-in-header.tsx'), 'utf8')
-  assert.equal((header.match(/\{research && <a href=\{research\.href\}/g) || []).length, 2)  // signed out only, both bars
+  // LP1 (Kevin 30 Nov 2026): the top bar's Research link is in its own links (Tools, For coaches, Research), shown from
+  // md up to everyone, signed in or not; the footer's as before.
+  assert.equal((parts.match(/href=\{research\.href\}( className=\{link\})?>\{research\.label\}<\/a>/g) || []).length, 2)   // the top bar and the footer
+  assert.match(parts, /<a href=\{research\.href\} className=\{link\}>\{research\.label\}<\/a>/)                        // the top bar
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>/)
   const page = readFileSync(join(root, 'app', 'research', 'page.tsx'), 'utf8')
   const one = readFileSync(join(root, 'app', 'research', '[slug]', 'page.tsx'), 'utf8')
   assert.match(page, /if \(IS_DEMO\) redirect\(`\$\{MAIN_SITE\}\/research`\)/)

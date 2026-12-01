@@ -1,23 +1,72 @@
 {
-  "_about": "The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026), at /preview/launch until launch day. \"headline\" is the number of the one shown, 1 to 4: Kevin chose 2 on 14 Nov 2026. Change that one number to change it.",
-  "headline": 2,
+  "_about": "The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov 2026), at /preview/launch until launch day. \"headline\" is the number of the one shown: Kevin chose 2 on 14 Nov 2026, and LP1's brief gave the fifth on 30 Nov 2026. Change that one number to change it. Every word on the page is here.",
+  "headline": 5,
   "headlines": [
     "See what really happens in your matches.",
     "Know where your points go.",
     "Your padel, on video and in numbers.",
-    "Score your match. Then see why it went that way."
+    "Score your match. Then see why it went that way.",
+    "Find out what wins you points."
   ],
-  "signIn": "Sign in",
-  "roles": [
-    { "id": "player", "label": "I'm a player", "href": "/me/join" },
-    { "id": "coach", "label": "I'm a coach", "href": "/coach/join" }
+  "hero": {
+    "category": "The padel platform for players and their coaches",
+    "line": "From tactics to technique to physical training, with your coach on every part of it.",
+    "photoAlt": "Two padel players on an indoor blue court, one low at the net for a volley and her partner ready behind her"
+  },
+  "card": {
+    "title": "Sign up free",
+    "sub": "For players and coaches. No card.",
+    "switch": "I'm signing up as",
+    "player": "I'm a player",
+    "coach": "I'm a coach",
+    "send": "Sign up free",
+    "signin": "Already in? Log in",
+    "signinHref": "/signin"
+  },
+  "sections": [
+    {
+      "id": "during",
+      "kicker": "During the match",
+      "title": "Score it on your phone or your watch.",
+      "line": "Tap the point, keep playing. The score and every point's story are saved as you go.",
+      "shots": [
+        { "src": "/images/launch/tracker-phone.webp", "width": 780, "height": 1688, "phone": true, "alt": "The Match Tracker on a phone: the live score and the points played so far" },
+        { "src": "/images/launch/watch.webp", "width": 480, "height": 480, "watch": true, "alt": "The Padel Doc's watch app showing the live score" }
+      ]
+    },
+    {
+      "id": "afterwards",
+      "kicker": "Afterwards",
+      "title": "Tag the video. See where the points went.",
+      "line": "Winners, errors and serves, each tied to the moment in the video. One tap plays the clip.",
+      "shots": [
+        { "src": "/images/launch/tagger.webp", "width": 1600, "height": 1075, "alt": "The Match Tagger: the video, the tagged points and the court map of where they were won and lost" }
+      ]
+    },
+    {
+      "id": "any-shot",
+      "kicker": "Any shot",
+      "title": "Break down a shot, frame by frame.",
+      "line": "Slow it down, draw on it, check the angles, and send it to your coach.",
+      "shots": [
+        { "src": "/images/launch/analyser.webp", "width": 1600, "height": 1000, "alt": "The Technique Analyser: a player's pose drawn over the video with the angles at his elbow, hip and knee" }
+      ]
+    },
+    {
+      "id": "for-coaches",
+      "kicker": "For coaches",
+      "title": "Your players, their matches, your notes.",
+      "line": "Link your players, send reviews and clips, and see how they're getting on between lessons.",
+      "shots": [
+        { "src": "/images/product/player-page-1440.webp", "width": 1440, "height": 900, "alt": "A player's page as the coach sees it: the last lesson's notes, what to work on and the sessions before it" }
+      ]
+    }
   ],
-  "rows": [
-    { "label": "During the match", "line": "Score it on your phone or your watch." },
-    { "label": "Afterwards", "line": "Tag the video. Break down any shot and send it." }
-  ],
+  "credit": "Built by Dr Kevin O'Brien, sport scientist, padel coach and Ireland international.",
   "soon": {
     "label": "Coming soon",
+    "line": "Physical training plans, academies and the community.",
+    "pick": "Tell me when it's ready:",
     "names": [
       { "id": "training", "name": "Training" },
       { "id": "academy", "name": "Academy" },
@@ -30,6 +79,10 @@
     "done": "Check your email to confirm.",
     "bad": "That email doesn't look right.",
     "failed": "Couldn't save that. Try again."
+  },
+  "closing": {
+    "title": "Ready when you are.",
+    "line": "Free for players. Coaches start with 28 days free, no card."
   },
   "confirm": {
     "working": "One moment.",

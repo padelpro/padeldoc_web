@@ -1,38 +1,35 @@
 import { HeaderAccount } from './signed-in-header'
 import { IS_DEMO, LAUNCH_HOME, researchHref } from './site'
 import researchCopy from './_copy/research.json'
+import H from './_copy/header.json'
 
-// The Research link (Kevin 18 Nov 2026): in the signed-out top bar and the footer; on the demo build, thepadeldoc.com's.
+// The Research link (Kevin 18 Nov 2026): in the top bar and the footer; on the demo build, thepadeldoc.com's.
 const research = { href: researchHref(IS_DEMO), label: researchCopy.nav }
+// For coaches: the coaches' page, or, while the launch page is the home page (it takes /coaches), its coaches' band.
+export const coachesHref = (launchHome: boolean): string => (launchHome ? '/#for-coaches' : '/coaches')
 
-// The top bar on every page: the band colour, full width. The logo at 40px and the name at 20px (Kevin 2 Nov 2026), with
-// the tagline beside them from md up. The home page passes big: its text at twice the size, Sign in and Set up account as
-// real buttons (people said the text was too small, Kevin 3 Nov 2026); below lg the wordmark at 28px and the two
-// buttons on a row of their own. Every other page keeps the header as it was.
+// The top bar on every page (LP1, Kevin 30 Nov 2026; before it the band-coloured bar with the icon, and the home page's
+// big one): navy, full width, a copper rule under it. THE PADEL DOC with PADEL in copper, then Tools, For coaches and
+// Research, then Log in (outlined) and Sign up free (copper). A phone: the wordmark and Log in only (the links are in
+// every page's footer and the launch page itself). Square, 64 px tall, every link and button at least 44 px.
 // back: the signed-in visitor's button label on the research pages ("Back to the app").
-export function SiteHeader({ big = false, back }: { big?: boolean; back?: string }) {
-  if (big) return (
-    <header className="bg-band border-b border-edge">
-      <div className="mx-auto max-w-6xl px-4 lg:px-6 py-3 lg:py-4 flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-3">
-        <a href="/" className="flex items-center gap-3">
-          <img src="/icon-192.png" alt="" className="h-10 w-10 lg:h-14 lg:w-14" />
-          <span className="whitespace-nowrap text-[28px] lg:text-[40px] leading-tight font-bold tracking-tight">The Padel Doc</span>
-        </a>
-        <span className="hidden lg:inline whitespace-nowrap text-[28px] text-muted">Play. Tag. Talk.</span>
-        <HeaderAccount big research={research} back={back} />
-      </div>
-    </header>
-  )
+// signupHref: where Sign up free goes: the sign-up page, or the launch page's own card (#sign-up). coaches: the launch
+// page points For coaches at its own band.
+export function SiteHeader({ back, signupHref = '/signin#new', coaches = coachesHref(LAUNCH_HOME) }: { back?: string; signupHref?: string; coaches?: string }) {
+  const link = 'hidden md:inline-flex items-center justify-center min-h-11 min-w-11 text-[15px] font-semibold text-paper/90 hover:text-paper hover:underline underline-offset-4'
   return (
-    <header className="bg-band border-b border-edge">
-      <div className="mx-auto max-w-6xl px-6 h-16 flex items-center gap-3">
-        <a href="/" className="flex items-center gap-3">
-          <img src="/icon-192.png" alt="" className="h-10 w-10" />
-          <span className="text-xl font-bold tracking-tight">The Padel Doc</span>
+    <header data-site-header className="bg-navy text-paper border-b-4 border-copper">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center gap-4 lg:gap-7">
+        <a href="/" aria-label={H.home} className="inline-flex items-center min-h-11 whitespace-nowrap text-xl sm:text-[22px] font-bold uppercase tracking-tight">
+          {H.brand[0]}&nbsp;<span className="text-copper">{H.brand[1]}</span>&nbsp;{H.brand[2]}
         </a>
-        <span className="hidden md:inline text-sm text-muted">Play. Tag. Talk.</span>
-        {/* Sign in and Set up account, or the signed-in visitor's one button (signed-in-header.tsx). */}
-        <HeaderAccount research={research} back={back} />
+        <nav aria-label={H.nav} className="contents">
+          <a href="/tools" className={link}>{H.tools}</a>
+          <a href={coaches} className={link}>{H.coaches}</a>
+          <a href={research.href} className={link}>{research.label}</a>
+        </nav>
+        {/* Log in and Sign up free, or the signed-in visitor's one button (signed-in-header.tsx). */}
+        <HeaderAccount back={back} signupHref={signupHref} />
       </div>
     </header>
   )
@@ -55,12 +52,15 @@ export function Community({ top = 'mt-12 sm:mt-24' }: { top?: string } = {}) {
   )
 }
 
-// Footer links: 44px tall on phones so a thumb finds them; on sm and up they size to the text, as before.
-const link = 'inline-flex items-center min-h-11 sm:min-h-0'
+// Footer links: at least 44 px each way at every width (LP1: nothing under 44 px), so a thumb or a pointer finds them.
+const link = 'inline-flex items-center justify-center min-h-11 min-w-11 font-semibold'
 
+// The footer on every page but the launch page (which has its own navy one, launch-page.tsx): LP1's new look, a 2 px
+// black line over it and a short thick copper rule, the links bold. The links are as they were.
 export function Footer() {
   return (
-    <footer className="mt-12 sm:mt-24 border-t border-edge pt-8 pb-12 flex flex-wrap items-center gap-x-6 gap-y-0 sm:gap-y-2 text-sm text-muted">
+    <footer data-site-footer className="relative mt-12 sm:mt-24 border-t-2 border-ink pt-8 pb-12 flex flex-wrap items-center gap-x-6 gap-y-0 text-sm text-muted">
+      <span aria-hidden="true" className="absolute -top-[5px] left-0 h-2 w-16 bg-copper" />
       <span>Free padel tools by Dr Kevin O&rsquo;Brien, padel coach and sport scientist.</span>
       {/* Launch 1: the role pages go to the launch page while it is the home page (site.ts LAUNCH_HOME). */}
       {!LAUNCH_HOME && <>

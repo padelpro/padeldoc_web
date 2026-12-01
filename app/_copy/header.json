@@ -1,0 +1,10 @@
+{
+  "_about": "The site's shared top bar (LP1, Kevin 30 Nov 2026): every padeldoc_web page. The wordmark's three words, the links, and the two buttons. Research's label is research.json's nav.",
+  "brand": ["The", "Padel", "Doc"],
+  "home": "The Padel Doc, home",
+  "nav": "Main",
+  "tools": "Tools",
+  "coaches": "For coaches",
+  "login": "Log in",
+  "signup": "Sign up free"
+}

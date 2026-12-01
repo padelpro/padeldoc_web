@@ -38,33 +38,33 @@ export default function ComingSoon() {
 
   const said = phase === 'done' ? withName(S.done, name) : phase === 'bad' ? S.bad : phase === 'failed' ? S.failed : ''
 
+  // LP1 (Kevin 30 Nov 2026): on the launch page's black band. "Tell me when it's ready:" and a square white-outlined
+  // button per name; each opens the email box under them, as before.
   return (
     <div data-soon>
-      <p className="text-lg text-muted">
-        {S.names.map((n, i) => (
-          <span key={n.id}>
-            <button type="button" data-soon-name={n.id} aria-expanded={open === n.id} aria-controls={boxId} onClick={() => pick(n.id as SoonTopic)}
-              className={`inline-flex items-center min-h-11 sm:min-h-0 underline decoration-dotted underline-offset-4 hover:text-text ${open === n.id ? 'text-text' : ''}`}>{n.name}</button>
-            {i < S.names.length - 1 ? ', ' : ''}
-          </span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="text-base font-semibold text-paper">{S.pick}</span>
+        {S.names.map((n) => (
+          <button key={n.id} type="button" data-soon-name={n.id} aria-expanded={open === n.id} aria-controls={boxId} onClick={() => pick(n.id as SoonTopic)}
+            className={`inline-flex items-center min-h-11 px-4 border-2 border-paper text-base font-bold ${open === n.id ? 'bg-paper text-ink' : 'text-paper hover:bg-paper/10'}`}>{n.name}</button>
         ))}
-      </p>
+      </div>
       <div id={boxId}>
         {open && (phase === 'done'
-          ? <p role="status" data-soon-said="done" className="mt-3 text-base text-text">{said}</p>
-          : <form onSubmit={send} noValidate className="mt-3 max-w-md" data-soon-box={open}>
+          ? <p role="status" data-soon-said="done" className="mt-4 text-base text-paper">{said}</p>
+          : <form onSubmit={send} noValidate className="mt-4 max-w-lg" data-soon-box={open}>
               <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Website<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
-              <label htmlFor={`${boxId}-email`} className="block text-base font-medium text-text">{withName(S.ask, name)}</label>
+              <label htmlFor={`${boxId}-email`} className="block text-base font-semibold text-paper">{withName(S.ask, name)}</label>
               <div className="mt-2 flex gap-2">
                 <input id={`${boxId}-email`} type="email" inputMode="email" autoComplete="email" required value={email} placeholder={S.email}
                   onChange={(e) => { setEmail(e.target.value); if (phase !== 'sending') setPhase('idle') }}
                   aria-invalid={phase === 'bad'} aria-describedby={`${boxId}-note`}
-                  className="min-w-0 flex-1 min-h-11 rounded-lg border border-edge bg-panel px-3 text-base text-text placeholder:text-muted focus:outline-2 focus:outline-accent-2" />
+                  className="min-w-0 flex-1 min-h-11 rounded-none border-2 border-paper bg-ink px-3 text-base text-paper placeholder:text-navy-muted focus:outline-2 focus:outline-offset-2 focus:outline-copper-light" />
                 <button type="submit" disabled={phase === 'sending'}
-                  className="min-h-11 shrink-0 rounded-lg border border-text/30 px-4 text-base font-semibold text-text hover:border-text/70 disabled:opacity-60">{S.send}</button>
+                  className="min-h-11 shrink-0 rounded-none border-2 border-copper bg-copper px-5 text-base font-bold text-paper hover:bg-copper-dark disabled:opacity-60">{S.send}</button>
               </div>
-              <p id={`${boxId}-note`} className="mt-2 text-sm text-muted">
-                {said ? <span role="alert" data-soon-said={phase} className="text-text">{said}</span> : S.note}
+              <p id={`${boxId}-note`} className="mt-2 text-sm text-navy-muted">
+                {said ? <span role="alert" data-soon-said={phase} className="text-paper">{said}</span> : S.note}
               </p>
             </form>)}
       </div>

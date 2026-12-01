@@ -38,7 +38,7 @@ export function PromiseBlocks({ className = '' }: { className?: string }) {
               <p className={`text-sm font-semibold uppercase tracking-[0.12em] ${look.text}`}>{p.label}</p>
               <p className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight leading-tight">{p.line}</p>
             </div>
-            <a href={look.href} className={`relative self-start inline-block rounded-lg px-6 py-3 text-base font-semibold text-on-accent hover:brightness-110 ${look.fill}`}>{p.cta}</a>
+            <a href={look.href} className={`relative self-start inline-flex items-center min-h-11 rounded-none px-6 text-base font-bold text-on-accent hover:brightness-110 ${look.fill}`}>{p.cta}</a>
           </div>
         )
       })}

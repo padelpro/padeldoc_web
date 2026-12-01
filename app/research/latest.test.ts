@@ -36,7 +36,8 @@ test('the research pages: "Back to the app" for a signed-in visitor, and the New
     assert.match(page, /<SeenMark date=\{latestPost\(/, f.join('/'))
   }
   const header = read('app', 'signed-in-header.tsx')
-  assert.equal((header.match(/\{back \|\| home\.label\}/g) || []).length, 2, 'both bars, signed in only')
+  // LP1 (Kevin 30 Nov 2026): one top bar now (the home page's big one went), so the label once.
+  assert.equal((header.match(/\{back \|\| home\.label\}/g) || []).length, 1, 'the one bar, signed in only')
   const mark = read('app', 'research', 'seen-mark.tsx')
   assert.match(mark, /export const SEEN_KEY = 'pd_research_seen'/, 'the key the app reads')
   assert.match(mark, /try \{/)
