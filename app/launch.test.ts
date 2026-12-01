@@ -26,7 +26,7 @@ test('the headline is one number to change, and the page is built with LP1\'s, t
 // LP1: the page as Kevin's brief has it, every word pinned (the old role buttons and two rows went with the old look).
 test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.deepEqual(copy.hero, {
-    category: 'The padel platform for players and their coaches',
+    category: 'The padel platform for coaches and their players',
     line: 'From tactics to technique to physical training, with your coach on every part of it.',
     photoAlt: copy.hero.photoAlt,
   })
@@ -34,9 +34,9 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.deepEqual([copy.card.title, copy.card.sub, copy.card.player, copy.card.coach, copy.card.send, copy.card.signin],
     ['Sign up free', 'For players and coaches. No card.', "I'm a player", "I'm a coach", 'Sign up free', 'Already in? Log in'])
   assert.deepEqual(copy.sections.map((s: { id: string; kicker: string; title: string; line: string }) => [s.id, s.kicker, s.title, s.line]), [
-    ['during', 'During the match', 'Score it on your phone or your watch.', "Tap the point, keep playing. The score and every point's story are saved as you go."],
-    ['afterwards', 'Afterwards', 'Tag the video. See where the points went.', 'Winners, errors and serves, each tied to the moment in the video. One tap plays the clip.'],
-    ['any-shot', 'Any shot', 'Break down a shot, frame by frame.', 'Slow it down, draw on it, check the angles, and send it to your coach.'],
+    ['during', 'During the match', 'Score it on your phone or your watch.', 'Track points, track winners and errors, or just play free and track your effort.'],
+    ['afterwards', 'Afterwards', 'Tag the video. See the key factors behind every point.', 'Winners, errors and serves, each tied to the moment in the video. Tap through your winners, or errors by shot type.'],
+    ['any-shot', 'Analyser', 'Technical analysis of strokes. Frame by frame.', 'Slow it down, annotate, measure, compare and share. Coach to player, player to coach.'],
     ['for-coaches', 'For coaches', 'Your players, their matches, your notes.', "Link your players, send reviews and clips, and see how they're getting on between lessons."],
   ])
   for (const s of copy.sections) for (const shot of s.shots) {
@@ -44,11 +44,33 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
     assert.ok(existsSync(new URL(`../public${shot.src}`, import.meta.url)), `the picture is in public/: ${shot.src}`)
   }
   assert.equal(copy.credit, "Built by Dr Kevin O'Brien, sport scientist, padel coach and Ireland international.")
-  assert.equal(`${copy.soon.label}: ${copy.soon.line}`, 'Coming soon: Physical training plans, academies and the community.')
+  // LP2 (Kevin 1 Dec 2026): Coming soon as three cards, each with Tell me, then "✓ We'll email you".
+  assert.deepEqual(copy.soon.names.map((n: { line: string }) => n.line), [
+    'Gym and on-court plans built for padel, logged set by set.',
+    'Run your coaches, groups and players in one place.',
+    'Groups and a feed for your club and your players.',
+  ])
+  assert.deepEqual([copy.soon.open, copy.soon.send, copy.soon.tick, copy.soon.said], ['Tell me', 'Tell me', '✓', "We'll email you"])
+  // LP2: Prices, every price as copy, no VAT wording.
+  assert.equal(copy.prices.title, 'Prices')
+  assert.deepEqual(copy.prices.cards, [
+    { id: 'players', name: 'Players', big: 'Free', line: 'Free with your coach. Free for every player at launch.' },
+    { id: 'coaches', name: 'Coaches', big: '€10 a month', line: 'Founding price for the first 100 coaches, kept while you stay subscribed. 28 days free first, no card.',
+      small: 'After the first 100: €29 a month or €290 a year.', button: 'Sign up free', href: '/coach/join' },
+    { id: 'clubs', name: 'Clubs', big: 'Coming soon' },
+  ])
+  assert.ok(!/VAT/i.test(JSON.stringify(copy.prices)))
   assert.deepEqual(copy.closing, { title: 'Ready when you are.', line: 'Free for players. Coaches start with 28 days free, no card.' })
   // The words live in the copy file, not the components.
-  const page = (read('./launch-page.tsx') + read('./launch-signup.tsx')).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
-  for (const w of ['Find out what', 'Sign up free', 'Ready when', 'Coming soon', 'Built by']) assert.ok(!page.includes(w), `${w} is in the copy file`)
+  const page = (read('./launch-page.tsx') + read('./launch-signup.tsx') + read('./launch-soon.tsx')).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
+  for (const w of ['Find out what', 'Sign up free', 'Ready when', 'Coming soon', 'Built by', 'Prices', '€', 'Tell me', 'email you', 'Gym and']) assert.ok(!page.includes(w), `${w} is in the copy file`)
+  // LP2: the credit is a slim strip straight under the header (this page only), and its old navy band is gone; Prices
+  // sits just before Ready when you are.
+  const src = read('./launch-page.tsx')
+  assert.ok(src.indexOf('<p data-credit') > src.indexOf('<SiteHeader') && src.indexOf('<p data-credit') < src.indexOf('<section data-hero'))
+  assert.ok(!src.includes('data-band="credit"'))
+  assert.ok(src.indexOf('data-band="soon"') < src.indexOf('data-band="prices"') && src.indexOf('data-band="prices"') < src.indexOf('data-band="closing"'))
+  assert.ok(!read('./site-parts.tsx').includes('copy.credit'), 'not site wide')
   assert.equal(copy.soon.label, 'Coming soon')
   assert.deepEqual(copy.soon.names.map((n: { name: string }) => n.name), ['Training', 'Academy', 'Community'])
   assert.deepEqual(copy.soon.names.map((n: { id: string }) => n.id), [...SOON_TOPICS])
@@ -58,6 +80,7 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
   // No em or en dashes anywhere in the words.
   const words = JSON.stringify({ ...copy, _about: '' })
   assert.ok(!/[–—]/.test(words))
+  assert.ok(!/ - /.test(words), "no spaced hyphens (LP2)")
 })
 
 test('the email box sends a known name and a real-looking email, tidied', () => {

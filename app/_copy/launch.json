@@ -9,7 +9,7 @@
     "Find out what wins you points."
   ],
   "hero": {
-    "category": "The padel platform for players and their coaches",
+    "category": "The padel platform for coaches and their players",
     "line": "From tactics to technique to physical training, with your coach on every part of it.",
     "photoAlt": "Two padel players on an indoor blue court, one low at the net for a volley and her partner ready behind her"
   },
@@ -28,7 +28,7 @@
       "id": "during",
       "kicker": "During the match",
       "title": "Score it on your phone or your watch.",
-      "line": "Tap the point, keep playing. The score and every point's story are saved as you go.",
+      "line": "Track points, track winners and errors, or just play free and track your effort.",
       "shots": [
         { "src": "/images/launch/tracker-phone.webp", "width": 780, "height": 1688, "phone": true, "alt": "The Match Tracker on a phone: the live score and the points played so far" },
         { "src": "/images/launch/watch.webp", "width": 480, "height": 480, "watch": true, "alt": "The Padel Doc's watch app showing the live score" }
@@ -37,17 +37,17 @@
     {
       "id": "afterwards",
       "kicker": "Afterwards",
-      "title": "Tag the video. See where the points went.",
-      "line": "Winners, errors and serves, each tied to the moment in the video. One tap plays the clip.",
+      "title": "Tag the video. See the key factors behind every point.",
+      "line": "Winners, errors and serves, each tied to the moment in the video. Tap through your winners, or errors by shot type.",
       "shots": [
         { "src": "/images/launch/tagger.webp", "width": 1600, "height": 1075, "alt": "The Match Tagger: the video, the tagged points and the court map of where they were won and lost" }
       ]
     },
     {
       "id": "any-shot",
-      "kicker": "Any shot",
-      "title": "Break down a shot, frame by frame.",
-      "line": "Slow it down, draw on it, check the angles, and send it to your coach.",
+      "kicker": "Analyser",
+      "title": "Technical analysis of strokes. Frame by frame.",
+      "line": "Slow it down, annotate, measure, compare and share. Coach to player, player to coach.",
       "shots": [
         { "src": "/images/launch/analyser.webp", "width": 1600, "height": 1000, "alt": "The Technique Analyser: a player's pose drawn over the video with the angles at his elbow, hip and knee" }
       ]
@@ -65,20 +65,37 @@
   "credit": "Built by Dr Kevin O'Brien, sport scientist, padel coach and Ireland international.",
   "soon": {
     "label": "Coming soon",
-    "line": "Physical training plans, academies and the community.",
-    "pick": "Tell me when it's ready:",
     "names": [
-      { "id": "training", "name": "Training" },
-      { "id": "academy", "name": "Academy" },
-      { "id": "community", "name": "Community" }
+      { "id": "training", "name": "Training", "line": "Gym and on-court plans built for padel, logged set by set." },
+      { "id": "academy", "name": "Academy", "line": "Run your coaches, groups and players in one place." },
+      { "id": "community", "name": "Community", "line": "Groups and a feed for your club and your players." }
     ],
+    "open": "Tell me",
     "ask": "Tell me when {name} is ready",
     "email": "Your email",
     "send": "Tell me",
     "note": "One email when it opens. Nothing else.",
+    "tick": "✓",
+    "said": "We'll email you",
     "done": "Check your email to confirm.",
     "bad": "That email doesn't look right.",
     "failed": "Couldn't save that. Try again."
+  },
+  "prices": {
+    "title": "Prices",
+    "cards": [
+      { "id": "players", "name": "Players", "big": "Free", "line": "Free with your coach. Free for every player at launch." },
+      {
+        "id": "coaches",
+        "name": "Coaches",
+        "big": "€10 a month",
+        "line": "Founding price for the first 100 coaches, kept while you stay subscribed. 28 days free first, no card.",
+        "small": "After the first 100: €29 a month or €290 a year.",
+        "button": "Sign up free",
+        "href": "/coach/join"
+      },
+      { "id": "clubs", "name": "Clubs", "big": "Coming soon" }
+    ]
   },
   "closing": {
     "title": "Ready when you are.",

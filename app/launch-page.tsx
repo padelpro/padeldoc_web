@@ -3,18 +3,21 @@ import { headlineOf } from './launch'
 import ComingSoon from './launch-soon'
 import SignUpCard from './launch-signup'
 import { SiteHeader } from './site-parts'
+import { BTN_PRIMARY } from './ui'
 
 // The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov
 // 2026, option C: strong colour, sharp lines, a big photo with the sign-up card on it). Its main goal is sign-up.
-// Top to bottom: the shared navy header; the hero (the photo, the headline, the line, the sign-up card); During the
-// match (white); Afterwards (navy); Any shot (white); For coaches (copper); the credit (navy, slim); Coming soon
-// (black); Ready when you are (navy, the same card); the footer. Every word is in _copy/launch.json.
+// Top to bottom: the shared navy header; the credit (a slim strip, LP2); the hero (the photo, the headline, the line,
+// the sign-up card); During the match (white); Afterwards (navy); Analyser (white); For coaches (copper); Coming soon
+// (black, three cards, LP2); Prices (white, three cards, LP2); Ready when you are (navy, the same card); the footer.
+// Every word is in _copy/launch.json.
 //
 // Light and dark: [data-launch] on the page; on a device set to dark the white bands go to the dark panel with light
 // words (globals.css --lp-*); the photo, the navy, copper and black bands and the white card stay as they are.
 const S = copy.sections
 type Shot = { src: string; width: number; height: number; alt: string; phone?: boolean; watch?: boolean }
 type Band = 'white' | 'navy' | 'copper'
+type Price = { id: string; name: string; big: string; line?: string; small?: string; button?: string; href?: string }
 
 // Each band's colours: its ground and words, the small caps line over the heading, the rule under it, the frames.
 const BAND: Record<Band, { ground: string; kicker: string; rule: string; frame: string; line: string }> = {
@@ -23,7 +26,8 @@ const BAND: Record<Band, { ground: string; kicker: string; rule: string; frame: 
   copper: { ground: 'bg-copper text-paper', kicker: 'text-paper', rule: 'bg-ink', frame: 'border-ink', line: 'text-paper' },
 }
 const kicker = 'text-sm font-bold uppercase tracking-[0.14em]'
-const h2 = 'mt-3 text-[34px] sm:text-5xl font-bold tracking-tight leading-[1.05] text-balance'
+const h2Text = 'text-[34px] sm:text-5xl font-bold tracking-tight leading-[1.05] text-balance'
+const h2 = `mt-3 ${h2Text}`
 const rule = 'mt-5 block h-1.5 w-20'
 
 // The pictures: a desktop screen in a square 2 px frame; a phone in a plain phone outline; the watch face in a square
@@ -78,6 +82,11 @@ export default function LaunchPage() {
   return (
     <div data-launch className="min-h-screen flex flex-col bg-lp-band text-lp-text">
       <SiteHeader signupHref="#sign-up" coaches="#for-coaches" />
+      {/* The credit (LP2, Kevin 1 Dec 2026): a slim quiet strip under the header, this page only. Small print on navy
+          (navy-muted, 9.0:1, the same in dark: the navy never changes), one line on a desktop, balanced when it wraps. */}
+      <p data-credit className="bg-navy text-navy-muted">
+        <span className="mx-auto block max-w-6xl px-5 sm:px-6 py-2 text-[13px] leading-snug text-balance">{copy.credit}</span>
+      </p>
 
       {/* The hero. A phone: the headline over the photo, the line and the card under it on navy. md and up: the photo
           under it all, the words left and the card right. The photo is the page's one picture above the fold: eager,
@@ -113,20 +122,39 @@ export default function LaunchPage() {
       <Feature s={S[2]} band="white" />
       <Feature s={S[3]} band="copper" flip />
 
-      <section data-band="credit" className="bg-navy text-paper border-t-2 border-ink">
-        <p className="mx-auto max-w-6xl px-5 sm:px-6 py-6 text-base sm:text-lg font-semibold">{copy.credit}</p>
-      </section>
-
-      <section data-band="soon" aria-labelledby="soon-title" className="bg-ink text-paper border-b-4 border-copper">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6 py-8 grid gap-4">
-          <p className="text-lg leading-relaxed">
-            <span id="soon-title" className="font-bold text-copper-light">{copy.soon.label}:</span> {copy.soon.line}
-          </p>
-          <ComingSoon />
+      {/* Coming soon (LP2): black, the heading and three cards (launch-soon.tsx), side by side from md, stacked on a phone. */}
+      <section data-band="soon" aria-labelledby="soon-title" className="bg-ink text-paper py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+          <h2 id="soon-title" className={h2Text}>{copy.soon.label}</h2>
+          <span aria-hidden="true" className={`${rule} bg-copper`} />
+          <div className="mt-10"><ComingSoon /></div>
         </div>
       </section>
 
-      <section data-band="closing" aria-labelledby="closing-title" className="bg-navy text-paper py-16 sm:py-24">
+      {/* Prices (LP2, Kevin 1 Dec 2026): white (the dark panel in dark), three square cards with 2 px lines, side by side
+          from md, stacked on a phone. Every word and price is copy, none worked out here; no VAT line. The coaches' card
+          has the one button, to the coaches' sign-up. */}
+      <section id="prices" data-band="prices" aria-labelledby="prices-title" className="bg-lp-band text-lp-text py-16 sm:py-24 scroll-mt-16">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+          <h2 id="prices-title" className={h2Text}>{copy.prices.title}</h2>
+          <span aria-hidden="true" className={`${rule} bg-copper`} />
+          <ul className="mt-10 grid gap-4 sm:gap-6 md:grid-cols-3">
+            {(copy.prices.cards as Price[]).map((c) => (
+              <li key={c.id} data-price={c.id} className="flex flex-col border-2 border-lp-line p-5 sm:p-6">
+                <h3 className={`${kicker} text-lp-kicker`}>{c.name}</h3>
+                <p className="mt-3 text-[32px] sm:text-4xl font-bold tracking-tight leading-tight">{c.big}</p>
+                {c.line && <p className="mt-3 text-base leading-relaxed">{c.line}</p>}
+                {c.small && <p className="mt-3 text-sm leading-relaxed text-lp-muted">{c.small}</p>}
+                {c.button && c.href && <div className="mt-auto pt-6"><a href={c.href} data-price-signup className={BTN_PRIMARY}>{c.button}</a></div>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* LP2: under the closing card the band stops at 40/48 px, so no empty navy block sits above the footer (it was this
+          band's own 96 px bottom padding, not the footer). */}
+      <section data-band="closing" aria-labelledby="closing-title" className="bg-navy text-paper pt-16 sm:pt-24 pb-10 sm:pb-12">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 grid gap-10 md:grid-cols-[minmax(0,1fr)_400px] lg:grid-cols-[minmax(0,1fr)_430px] md:gap-12 md:items-center">
           <div>
             <h2 id="closing-title" className="text-[40px] sm:text-6xl font-bold tracking-tight leading-[1.02] text-balance">{copy.closing.title}</h2>
