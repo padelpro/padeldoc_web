@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SiteHeader } from '../site-parts'
+import { BTN_PRIMARY } from '../ui'
 
 export const metadata: Metadata = {
   title: 'Help build padel-vision',
@@ -70,12 +71,11 @@ export default function Contribute() {
             ))}
           </ol>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <a
-              href="/tagger"
-              className="hidden sm:inline-block font-mono font-medium bg-accent text-on-accent rounded px-4 py-2 hover:opacity-90"
-            >
-              Open the tagger
-            </a>
+            <span className="hidden sm:inline-flex">
+              <a href="/tagger" className={BTN_PRIMARY}>
+                Open the tagger
+              </a>
+            </span>
             <span className="text-muted sm:hidden">
               The tagger works on a laptop or computer. Open thepadeldoc.com/contribute there to take part.
             </span>

@@ -13,12 +13,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-// The browser's bar colour follows the device here, as the page does.
+// The browser's bar colour: the header's navy in light and dark (LP1); the page itself follows the device.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f4f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#141517' },
-  ],
+  themeColor: '#0e2240',
   colorScheme: 'light dark',
 }
 

@@ -6,27 +6,49 @@ import { headlineOf, emailOk, soonBody, withName, SOON_TOPICS } from './launch.t
 const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8')
 const copy = JSON.parse(read('./_copy/launch.json'))
 
-test('the headline is one number to change, and the page is built with Kevin\'s pick, the second (14 Nov 2026)', () => {
-  assert.equal(copy.headline, 2)
+// LP1 (Kevin 30 Nov 2026): the brief's headline is the fifth; the four before it kept, so one number still changes it.
+test('the headline is one number to change, and the page is built with LP1\'s, the fifth (30 Nov 2026)', () => {
+  assert.equal(copy.headline, 5)
   assert.deepEqual(copy.headlines, [
     'See what really happens in your matches.',
     'Know where your points go.',
     'Your padel, on video and in numbers.',
     'Score your match. Then see why it went that way.',
+    'Find out what wins you points.',
   ])
-  assert.equal(headlineOf(copy), 'Know where your points go.')
-  for (const n of [1, 2, 3, 4]) assert.equal(headlineOf({ ...copy, headline: n }), copy.headlines[n - 1])
-  // Anything that isn't one of the four: the first, never an empty page.
-  for (const bad of [0, 5, 1.5, '2', null, undefined]) assert.equal(headlineOf({ ...copy, headline: bad }), copy.headlines[0])
+  assert.equal(headlineOf(copy), 'Find out what wins you points.')
+  for (const n of [1, 2, 3, 4, 5]) assert.equal(headlineOf({ ...copy, headline: n }), copy.headlines[n - 1])
+  // Anything that isn't one of the five: the first, never an empty page.
+  for (const bad of [0, 6, 1.5, '2', null, undefined]) assert.equal(headlineOf({ ...copy, headline: bad }), copy.headlines[0])
   assert.equal(headlineOf({}), '')
 })
 
+// LP1: the page as Kevin's brief has it, every word pinned (the old role buttons and two rows went with the old look).
 test('the whole page, top to bottom, in Kevin\'s words', () => {
-  assert.deepEqual(copy.roles.map((r: { label: string; href: string }) => [r.label, r.href]), [["I'm a player", '/me/join'], ["I'm a coach", '/coach/join']])
-  assert.deepEqual(copy.rows, [
-    { label: 'During the match', line: 'Score it on your phone or your watch.' },
-    { label: 'Afterwards', line: 'Tag the video. Break down any shot and send it.' },
+  assert.deepEqual(copy.hero, {
+    category: 'The padel platform for players and their coaches',
+    line: 'From tactics to technique to physical training, with your coach on every part of it.',
+    photoAlt: copy.hero.photoAlt,
+  })
+  assert.ok(copy.hero.photoAlt.length > 20 && !/image of|photo of/i.test(copy.hero.photoAlt), 'a plain alt that says the scene')
+  assert.deepEqual([copy.card.title, copy.card.sub, copy.card.player, copy.card.coach, copy.card.send, copy.card.signin],
+    ['Sign up free', 'For players and coaches. No card.', "I'm a player", "I'm a coach", 'Sign up free', 'Already in? Log in'])
+  assert.deepEqual(copy.sections.map((s: { id: string; kicker: string; title: string; line: string }) => [s.id, s.kicker, s.title, s.line]), [
+    ['during', 'During the match', 'Score it on your phone or your watch.', "Tap the point, keep playing. The score and every point's story are saved as you go."],
+    ['afterwards', 'Afterwards', 'Tag the video. See where the points went.', 'Winners, errors and serves, each tied to the moment in the video. One tap plays the clip.'],
+    ['any-shot', 'Any shot', 'Break down a shot, frame by frame.', 'Slow it down, draw on it, check the angles, and send it to your coach.'],
+    ['for-coaches', 'For coaches', 'Your players, their matches, your notes.', "Link your players, send reviews and clips, and see how they're getting on between lessons."],
   ])
+  for (const s of copy.sections) for (const shot of s.shots) {
+    assert.ok(shot.alt && shot.width > 0 && shot.height > 0, shot.src)
+    assert.ok(existsSync(new URL(`../public${shot.src}`, import.meta.url)), `the picture is in public/: ${shot.src}`)
+  }
+  assert.equal(copy.credit, "Built by Dr Kevin O'Brien, sport scientist, padel coach and Ireland international.")
+  assert.equal(`${copy.soon.label}: ${copy.soon.line}`, 'Coming soon: Physical training plans, academies and the community.')
+  assert.deepEqual(copy.closing, { title: 'Ready when you are.', line: 'Free for players. Coaches start with 28 days free, no card.' })
+  // The words live in the copy file, not the components.
+  const page = (read('./launch-page.tsx') + read('./launch-signup.tsx')).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
+  for (const w of ['Find out what', 'Sign up free', 'Ready when', 'Coming soon', 'Built by']) assert.ok(!page.includes(w), `${w} is in the copy file`)
   assert.equal(copy.soon.label, 'Coming soon')
   assert.deepEqual(copy.soon.names.map((n: { name: string }) => n.name), ['Training', 'Academy', 'Community'])
   assert.deepEqual(copy.soon.names.map((n: { id: string }) => n.id), [...SOON_TOPICS])
@@ -82,4 +104,87 @@ test('coming soon is confirmed first: the box says to check your email, and /lau
   const box = read('./launch-soon.tsx')
   assert.ok(box.includes('JSON.stringify({ ...body, website: trap })') && !box.includes('TODO'))
   for (const v of Object.values(copy.confirm)) assert.ok(!/[–—]/.test(String(v)), String(v))
+})
+
+// --- LP1 (Kevin 30 Nov 2026) -------------------------------------------------------------------------------------------
+
+test('the sign-up card is the real form: padel-coach-src\'s SignUpForm, its 18 tick, Turnstile, refusals and events', () => {
+  const card = read('./launch-signup.tsx').replace(/\/\/.*$/gm, '')
+  assert.match(card, /^'use client'/)
+  assert.match(card, /import SignUpForm, \{ type SignUpLook \} from '\.\/_tools\/signup-form'/)
+  assert.match(card, /<SignUpForm kind=\{role\} look=\{look\(id\)\} \/>/)
+  // No second form here: no form element, no fetch, no Worker address of its own.
+  for (const no of ['<form', 'fetch(', 'WORKER', 'signup_sent']) assert.ok(!card.includes(no), `the card has no ${no}`)
+  // The module is padel-coach-src's build, untouched: a client module on this site's React.
+  const form = read('./_tools/signup-form.js')
+  assert.ok(form.startsWith('"use client";'), 'a client module')
+  assert.ok(form.includes('Generated by padel-coach-src build/build.mjs from src/coach/SignUpForm.jsx'))
+  assert.match(form, /from"react"/)
+  assert.ok(!/react\.production|__SECRET_INTERNALS/.test(form), 'no React of its own')
+  // Its rules, in the module: the 18 tick, the news tick, the honeypot, Turnstile, the events, the refusals, the closed line.
+  for (const k of ['data-signup-adult', 'data-signup-news', 'data-turnstile-box', 'challenges.cloudflare.com/turnstile', 'signup_sent', 'signup_confirmed', 'pd_signup_role',
+    "We couldn't send your email. Try again in a minute.", 'This connection has made 30 sign-ups today.', 'Sign-up is closed for now. Try again soon.', "I'm 18 or over"]) {
+    assert.ok(form.includes(k), k)
+  }
+  // Both cards on the page, each its own anchor; the header's Sign up free goes to the first.
+  const page = read('./launch-page.tsx')
+  assert.match(page, /<SignUpCard id="sign-up" \/>/)
+  assert.match(page, /<SignUpCard id="sign-up-again" \/>/)
+  assert.match(page, /<SiteHeader signupHref="#sign-up" coaches="#for-coaches" \/>/)
+})
+
+test('LAUNCH_HOME is untouched by LP1 (false): the launch page is at /preview/launch, noindex, never in the sitemap', () => {
+  // Launch day flips this line in site.ts and this expectation with it.
+  assert.match(read('./site.ts'), /^export const LAUNCH_HOME: boolean = false$/m)
+  const preview = read('./preview/launch/page.tsx')
+  assert.match(preview, /robots: \{ index: false, follow: false \}/)
+  assert.match(preview, /return <LaunchPage \/>/)
+  assert.ok(!read('./sitemap.ts').includes('preview'))
+  assert.ok(!read('./robots.ts').includes('preview'))
+})
+
+// WCAG 2 contrast, worked out from globals.css's own values.
+const hex = (name: string) => { const m = new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(read('./globals.css')); assert.ok(m, name); return m![1] }
+const lum = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
+const ratio = (a: string, b: string) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+test('the new look\'s colours meet WCAG AA where they carry words', () => {
+  assert.equal(hex('navy'), '#0e2240')
+  assert.equal(hex('copper'), '#c2551b', 'the brief\'s copper, not darkened: white on it passes')
+  const pairs: [string, string, number][] = [['paper', 'copper', 4.5], ['copper', 'paper', 4.5], ['paper', 'navy', 4.5], ['copper-light', 'navy', 4.5], ['copper-light', 'ink', 4.5],
+    ['ink', 'paper', 4.5], ['card-muted', 'paper', 4.5], ['navy-muted', 'navy', 4.5], ['error', 'paper', 4.5], ['paper', 'copper-dark', 4.5], ['paper', 'ink', 4.5],
+    ['copper', 'navy', 3]]   // the wordmark's PADEL: large bold text
+  for (const [fg, bg, need] of pairs) assert.ok(ratio(hex(fg), hex(bg)) >= need, `${fg} on ${bg}: ${ratio(hex(fg), hex(bg)).toFixed(2)}`)
+  // Dark: the white bands' words on the dark panel.
+  assert.ok(ratio('#ece7e1', '#1c1e21') >= 4.5 && ratio('#f0874a', '#1c1e21') >= 4.5 && ratio('#a4b0b7', '#1c1e21') >= 4.5)
+  assert.match(read('./globals.css'), /\[data-launch\] \{ --color-lp-band: #1c1e21;/)
+})
+
+test('the shared header, footer and buttons: navy with a copper rule, square buttons, a phone shows the wordmark and Log in', () => {
+  const parts = read('./site-parts.tsx')
+  assert.match(parts, /<header data-site-header className="bg-navy text-paper border-b-4 border-copper">/)
+  assert.match(parts, /<span className="text-copper">\{H\.brand\[1\]\}<\/span>/)
+  assert.match(parts, /const link = 'hidden md:inline-flex/, 'Tools, For coaches and Research from md up')
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>/)
+  assert.match(parts, /<footer data-site-footer className="relative mt-12 sm:mt-24 border-t-2 border-ink/)
+  const account = read('./signed-in-header.tsx')
+  assert.match(account, /<a href="\/signin" data-header-login className=\{`ml-auto \$\{BTN_ON_NAVY\}`\}>\{H\.login\}<\/a>/)
+  assert.match(account, /<span className="hidden sm:inline-flex"><a href=\{signupHref\} data-header-signup className=\{BTN_PRIMARY\}>\{H\.signup\}<\/a><\/span>/)
+  const ui = read('./ui.ts')
+  assert.match(ui, /rounded-none border-2/)
+  assert.match(ui, /min-h-11/)
+  const header = JSON.parse(read('./_copy/header.json'))
+  assert.deepEqual([header.brand, header.tools, header.coaches, header.login, header.signup], [['The', 'Padel', 'Doc'], 'Tools', 'For coaches', 'Log in', 'Sign up free'])
+  // Every page with the shared header takes it as it is (no big variant left).
+  for (const f of ['./home-page.tsx', './role-page.tsx', './about/page.tsx', './tools/page.tsx']) assert.ok(!/<SiteHeader big/.test(read(f)), f)
+  // No rounded buttons left on the pages that had them.
+  for (const f of ['./tools/[slug]/page.tsx', './contribute/page.tsx', './launch/confirm/confirm.tsx']) assert.match(read(f), /BTN_(PRIMARY|SECONDARY)/, f)
+})
+
+test('the hero photo: AVIF and JPEG at 800, 1350 and 2560 wide, eager and high priority, never lazy', () => {
+  for (const w of [800, 1350, 2560]) for (const ext of ['avif', 'jpg']) assert.ok(existsSync(new URL(`../public/images/launch/hero-${w}.${ext}`, import.meta.url)), `${w}.${ext}`)
+  const page = read('./launch-page.tsx')
+  assert.match(page, /<source type="image\/avif" srcSet=\{set\('avif'\)\} sizes=\{sizes\} \/>/)
+  assert.match(page, /fetchPriority="high"/)
+  const hero = page.slice(page.indexOf('<section data-hero'), page.indexOf('</section>', page.indexOf('<section data-hero')))
+  assert.ok(!hero.includes('loading="lazy"'), 'nothing above the fold is lazy')
 })

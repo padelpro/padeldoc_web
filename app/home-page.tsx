@@ -60,7 +60,7 @@ export default function HomePage() {
   const latest = latestPost(loadPosts())
   return (
     <>
-      <SiteHeader big />
+      <SiteHeader />
       <div className="min-h-screen">
         <div className="mx-auto max-w-6xl px-6">
           <section className="pt-12 pb-4 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-12">
@@ -110,8 +110,9 @@ export default function HomePage() {
                   ))}
                 </ul>
                 <div className="mt-6 sm:mt-10 flex flex-wrap gap-3">
-                  <a href={r.href} className={`inline-block rounded-lg border-2 border-transparent px-7 py-[14px] text-lg font-semibold text-on-accent hover:brightness-110 ${r.fill}`}>{r.cta}</a>
-                  <a href={r.more} className={`inline-block rounded-lg border-2 bg-transparent px-7 py-[14px] text-lg font-semibold hover:text-on-accent ${r.outline}`}>{copy.learnMore}</a>
+                  {/* LP1: the shared buttons' shape (square, bold, 2 px), each role keeping its own colour. */}
+                  <a href={r.href} className={`inline-flex items-center min-h-14 rounded-none border-2 border-transparent px-7 text-lg font-bold text-on-accent hover:brightness-110 ${r.fill}`}>{r.cta}</a>
+                  <a href={r.more} className={`inline-flex items-center min-h-14 rounded-none border-2 bg-transparent px-7 text-lg font-bold hover:text-on-accent ${r.outline}`}>{copy.learnMore}</a>
                 </div>
               </div>
             </div>
