@@ -94,7 +94,7 @@
         "button": "Sign up free",
         "href": "/coach/join"
       },
-      { "id": "clubs", "name": "Clubs", "big": "Coming soon" }
+      { "id": "clubs", "name": "Clubs", "big": "Coming soon", "line": "Leagues, courts and your members in one place." }
     ]
   },
   "closing": {
