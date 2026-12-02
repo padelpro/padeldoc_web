@@ -130,6 +130,49 @@ test('one Worker address: no file of app/ or netlify/ writes one but worker-defa
   assert.equal(/worker-default|https:/.test(read('app/worker-url.ts').replace(/^\/\/.*$/gm, '')), false)
 })
 
+// DM1 (Kevin 2 Dec 2026): every demo build since LP1 (30 Nov) stopped at its own check, because the launch page's
+// sign-up form (app/_tools/signup-form.js, the padel-coach-src release's module) holds production's Worker address,
+// and the test above only read .ts and .tsx. Now: every file in app/ that Next could compile, any kind, and production's
+// address in none of them but the two the demo build never ships.
+test('DM1: no file the demo build compiles holds production\'s Worker address', () => {
+  const holders = filesUnder(join(root, 'app'))
+    .filter((f) => /\.(ts|tsx|js|jsx|mjs|cjs|json|css)$/.test(f) && !/\.test\.(ts|mjs)$/.test(f))
+    .filter((f) => readFileSync(f, 'utf8').includes(PRODUCTION_WORKER))
+    .map((f) => f.slice(root.length + 1).replace(/\\/g, '/'))
+  // worker-default.ts: next.config.ts and the edge functions only, never a page (the test above). signup-form.js: the
+  // demo build puts the stand-in in its place (below).
+  assert.deepEqual(holders.sort(), ['app/_tools/signup-form.js', 'app/worker-default.ts'])
+  // The swap: on the demo only, every import of _tools/signup-form (with or without .js, either slash) goes to the
+  // stand-in, which holds no Worker address at all and has the real module's exports.
+  const config = read('next.config.ts')
+  assert.match(config, /\.\.\.\(demo \? \{\s*webpack: \(config, \{ webpack \}\) => \{/)
+  const m = config.match(/new webpack\.NormalModuleReplacementPlugin\((\/.+\/),\s*path\.join\(process\.cwd\(\), 'app', '_demo', 'signup-form\.js'\)\)/)
+  assert.ok(m, 'the replacement, to app/_demo/signup-form.js')
+  const pattern = new Function(`return ${m[1]}`)() as RegExp
+  for (const request of ['./_tools/signup-form', './_tools/signup-form.js', 'C:\\site\\app\\_tools\\signup-form.js', '/site/app/_tools/signup-form.js']) assert.ok(pattern.test(request), request)
+  assert.equal(pattern.test('./_tools/signup-form.d.ts') || pattern.test('./launch-signup'), false)
+  for (const f of filesUnder(join(root, 'app')).filter((x) => /\.(tsx?|jsx?)$/.test(x) && !x.includes('.test.'))) {
+    for (const imp of readFileSync(f, 'utf8').matchAll(/from '([^']*signup-form[^']*)'/g)) assert.ok(pattern.test(imp[1]), `${f}: ${imp[1]} is swapped on the demo`)
+  }
+  const stand = read('app/_demo/signup-form.js')
+  assert.equal(/workers\.dev|https?:/.test(stand.replace(/^\/\/.*$/gm, '')), false)
+  assert.match(stand, /export default function SignUpForm\(\) \{\s*return null\s*\}/)
+  assert.match(stand, /export function signUpReady\(\) \{\s*return false\s*\}/)
+  // The only demo page that would draw the form goes to thepadeldoc.com's; / goes to /signin.
+  assert.ok(DEMO_MOVED.includes('/preview/launch'))
+  assert.ok(read('app/page.tsx').includes("if (IS_DEMO) redirect('/signin')"))
+})
+
+// The real thing: when .next holds a demo build (a local `PADELDOC_SITE=demo npm run build`), the build check's own scan
+// of it finds nothing. Skipped when .next is thepadeldoc.com's build or there is none.
+test('DM1: a demo build in .next holds production\'s Worker address in no file', async (t) => {
+  const server = join(root, '.next', 'required-server-files.json')
+  const env = existsSync(server) ? JSON.parse(readFileSync(server, 'utf8'))?.config?.env : null
+  if (!env || env.PADELDOC_SITE !== 'demo') return t.skip('no demo build in .next')
+  const { productionAddressIn } = await import('../scripts/demo-prebuild.mjs')
+  assert.deepEqual(productionAddressIn(root), [])
+})
+
 test('thepadeldoc.com is untouched: its proxies still in netlify.toml, the demo\'s edge function never in the repo', () => {
   const toml = read('netlify.toml')
   assert.ok(toml.includes(`to = "${PRODUCTION_WORKER}/v1/signin/unsubscribe"`))
