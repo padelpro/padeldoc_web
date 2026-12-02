@@ -57,7 +57,7 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
     { id: 'players', name: 'Players', big: 'Free', line: 'Free with your coach. Free for every player at launch.' },
     { id: 'coaches', name: 'Coaches', big: '€10 a month', line: 'Founding price for the first 100 coaches, kept while you stay subscribed. 28 days free first, no card.',
       small: 'After the first 100: €29 a month or €290 a year.', button: 'Sign up free', href: '/coach/join' },
-    { id: 'clubs', name: 'Clubs', big: 'Coming soon' },
+    { id: 'clubs', name: 'Clubs', big: 'Coming soon', line: 'Leagues, courts and your members in one place.' },
   ])
   assert.ok(!/VAT/i.test(JSON.stringify(copy.prices)))
   assert.deepEqual(copy.closing, { title: 'Ready when you are.', line: 'Free for players. Coaches start with 28 days free, no card.' })
