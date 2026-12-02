@@ -1,10 +1,14 @@
 import type { Metadata } from 'next'
 import { Footer, SiteHeader } from '../site-parts'
 import { listedTools } from '../tools-data'
+import { LAUNCH_HOME } from '../site'
 
 export const metadata: Metadata = {
   title: 'All tools',
-  description: 'Every free Padel Doc tool: match tagging and tracking, video analysis, tactics, Americanos, box leagues, a scoreboard and racket balance.',
+  // LH1b: no box leagues while the launch page is the home page (Box League's page goes to it, tools-data listedTools).
+  description: LAUNCH_HOME
+    ? 'Every free Padel Doc tool: match tagging and tracking, video analysis, tactics, Americanos, a scoreboard and racket balance.'
+    : 'Every free Padel Doc tool: match tagging and tracking, video analysis, tactics, Americanos, box leagues, a scoreboard and racket balance.',
   alternates: { canonical: '/tools' },
 }
 

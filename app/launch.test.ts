@@ -246,3 +246,45 @@ test('LH1: no tool card or More tools link goes to a page that now lands on the 
   assert.ok(read('./site-parts.tsx').includes("(launchHome ? '/#for-coaches' : '/coaches')"))
   assert.ok(copy.sections.some((s: { id: string }) => s.id === 'for-coaches'))
 })
+
+// LH1b (Kevin 2 Dec 2026): no link on / goes to a page that doesn't exist. Terms is in the copy, hidden until the
+// solicitor's Terms page exists; take "hidden" out and this test fails until there is an app/terms page.
+test('LH1b: every link on / is to a page that exists; Terms stays hidden until its page does', () => {
+  const terms = copy.footer.legal.find((l: { name: string }) => l.name === 'Terms')
+  assert.deepEqual([terms.href, terms.hidden], ['/terms', true])
+  assert.match(terms._note, /hidden until the solicitor's Terms page exists, Kevin 2 Dec 2026/)
+  assert.ok(read('./launch-page.tsx').includes("copy.footer.legal.filter((l) => !('hidden' in l && l.hidden)).map("))
+  // Every link the page draws: the copy's (href, signinHref; hidden ones left out), the shared header's, the sign-up
+  // form's own (privacy policy) and the research link.
+  const links = new Set<string>()
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) return v.forEach(walk)
+    if (!v || typeof v !== 'object') return
+    const o = v as Record<string, unknown>
+    if (o.hidden === true) return
+    for (const [k, x] of Object.entries(o)) (k === 'href' || k === 'signinHref') && typeof x === 'string' ? links.add(x) : walk(x)
+  }
+  walk(copy)
+  for (const m of read('./site-parts.tsx').split('export function Community')[0].matchAll(/href="(\/[^"]*)"/g)) links.add(m[1])
+  for (const m of read('./_tools/signup-form.js').matchAll(/href:"(\/[^"]*)"/g)) links.add(m[1])
+  links.add('/research'); links.add('/signin')
+  const config = read('../next.config.ts'), netlify = read('../netlify.toml')
+  const exists = (href: string): boolean => {
+    const path = href.split(/[?#]/)[0]
+    if (path === '' || path === '/') return true
+    return existsSync(new URL(`.${path}/page.tsx`, import.meta.url)) || existsSync(new URL(`.${path}/route.ts`, import.meta.url)) ||
+      config.includes(`source: '${path}', destination`) || netlify.includes(`from = "${path}"`) ||
+      existsSync(new URL(`../public${path}/index.html`, import.meta.url)) || existsSync(new URL(`../public${path}`, import.meta.url))
+  }
+  const internal = [...links].filter((h) => h.startsWith('/'))
+  assert.ok(internal.length >= 8, internal.join(' '))
+  for (const h of internal) assert.ok(exists(h), `${h} has no page`)
+  assert.ok(!exists('/terms'), 'no Terms page yet: when there is one, show the link')
+  // Hashes on the page land on a section of it.
+  for (const h of [...links].filter((x) => x.startsWith('#'))) assert.ok(read('./launch-page.tsx').includes(`id="${h.slice(1)}"`) || copy.sections.some((s: { id: string }) => s.id === h.slice(1)), h)
+})
+
+test('LH1b: /tools says nothing about box leagues while the launch page is the home page', () => {
+  const page = read('./tools/page.tsx')
+  assert.match(page, /description: LAUNCH_HOME\n {4}\? 'Every free Padel Doc tool: match tagging and tracking, video analysis, tactics, Americanos, a scoreboard and racket balance\.'/)
+})

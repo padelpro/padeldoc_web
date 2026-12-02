@@ -125,7 +125,7 @@
     ],
     "legal": [
       { "name": "Privacy", "href": "/privacy" },
-      { "name": "Terms", "href": "/terms" }
+      { "name": "Terms", "href": "/terms", "hidden": true, "_note": "hidden until the solicitor's Terms page exists, Kevin 2 Dec 2026. Take \"hidden\" out to show it." }
     ]
   }
 }
