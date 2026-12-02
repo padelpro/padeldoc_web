@@ -42,3 +42,18 @@ export function confirmSaid(phase: string, name: string, C: Record<string, strin
   const words = C[phase] || C.failed || ''
   return withName(words, name || '')
 }
+
+// The home page's title, description and share card while the launch page is the home page (LH1, Kevin 2 Dec 2026;
+// app/page.tsx). Words from _copy/launch.json "meta"; the picture is the site's own /og.png (the logo, 1200 by 630). The
+// title is whole, without the layout's "· Padel Doc" after it. A plain object, so the test reads it without Next.
+export type HomeMeta = { title: string; description: string; imageAlt: string }
+export function homeMetadata(m: HomeMeta) {
+  const image = { url: '/og.png', width: 1200, height: 630, alt: m.imageAlt }
+  return {
+    title: { absolute: m.title },
+    description: m.description,
+    alternates: { canonical: '/' },
+    openGraph: { type: 'website' as const, siteName: 'The Padel Doc', url: '/', title: m.title, description: m.description, images: [image] },
+    twitter: { card: 'summary_large_image' as const, title: m.title, description: m.description, images: [{ url: image.url, alt: image.alt }] },
+  }
+}

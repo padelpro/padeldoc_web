@@ -156,9 +156,10 @@ test('the sign-up card is the real form: padel-coach-src\'s SignUpForm, its 18 t
   assert.match(page, /<SiteHeader signupHref="#sign-up" coaches="#for-coaches" \/>/)
 })
 
-test('LAUNCH_HOME is untouched by LP1 (false): the launch page is at /preview/launch, noindex, never in the sitemap', () => {
-  // Launch day flips this line in site.ts and this expectation with it.
-  assert.match(read('./site.ts'), /^export const LAUNCH_HOME: boolean = false$/m)
+test('LAUNCH_HOME is on (LH1): / is the launch page; /preview/launch stays noindex, never in the sitemap', () => {
+  // LP1 pinned this to false; LH1 (Kevin 2 Dec 2026) made the launch page the home page, so it pins true. Undo: both
+  // lines back to false.
+  assert.match(read('./site.ts'), /^export const LAUNCH_HOME: boolean = true$/m)
   const preview = read('./preview/launch/page.tsx')
   assert.match(preview, /robots: \{ index: false, follow: false \}/)
   assert.match(preview, /return <LaunchPage \/>/)
@@ -210,4 +211,38 @@ test('the hero photo: AVIF and JPEG at 800, 1350 and 2560 wide, eager and high p
   assert.match(page, /fetchPriority="high"/)
   const hero = page.slice(page.indexOf('<section data-hero'), page.indexOf('</section>', page.indexOf('<section data-hero')))
   assert.ok(!hero.includes('loading="lazy"'), 'nothing above the fold is lazy')
+})
+
+// LH1 (Kevin 2 Dec 2026): the launch page is the home page, so / carries its own words, not the old home page's.
+test('LH1: / has the launch page\'s title, description and share card, no em dashes, indexable and in the sitemap', async () => {
+  const { homeMetadata } = await import('./launch.ts')
+  assert.deepEqual(copy.meta, {
+    title: 'The Padel Doc: the padel platform for coaches and their players',
+    description: 'Score your matches on your phone or your watch, tag the video and find out what wins you points. Free for players. Coaches start with 28 days free, no card.',
+    imageAlt: 'The Padel Doc',
+  })
+  for (const w of Object.values(copy.meta) as string[]) assert.ok(!/[–—]/.test(w), w)
+  assert.ok(copy.meta.description.length <= 160, 'a search result shows it whole')
+  const m = homeMetadata(copy.meta)
+  assert.deepEqual(m.title, { absolute: copy.meta.title })
+  assert.equal(m.alternates.canonical, '/')
+  assert.equal(m.openGraph.title, copy.meta.title)
+  assert.equal(m.openGraph.description, copy.meta.description)
+  assert.deepEqual(m.openGraph.images, [{ url: '/og.png', width: 1200, height: 630, alt: 'The Padel Doc' }])
+  assert.equal(m.twitter.description, copy.meta.description)
+  assert.ok(!('robots' in m), 'never noindex')
+  const page = read('./page.tsx')
+  assert.ok(page.includes('export const metadata: Metadata = LAUNCH_HOME ? homeMetadata(launchCopy.meta) : {}'))
+  assert.ok(page.includes("if (IS_DEMO) redirect('/signin')"), 'the demo build: / still goes to /signin')
+  assert.ok(read('./sitemap.ts').includes("const pages = ['/',"), '/ stays in the sitemap')
+})
+
+test('LH1: no tool card or More tools link goes to a page that now lands on the home page', () => {
+  const data = read('./tools-data.ts')
+  assert.ok(data.includes('launchHome ? tools.filter((t) => !LAUNCH_MOVED.includes(`/tools/${t.slug}`)) : tools'))
+  assert.ok(read('./tools/page.tsx').includes('{listedTools().map((t) => ('))
+  assert.ok(read('./tools/[slug]/page.tsx').includes('const others = listedTools().filter('))
+  // The header's For coaches: the launch page's coaches' band, from every page.
+  assert.ok(read('./site-parts.tsx').includes("(launchHome ? '/#for-coaches' : '/coaches')"))
+  assert.ok(copy.sections.some((s: { id: string }) => s.id === 'for-coaches'))
 })

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { tools } from '../../tools-data'
+import { tools, listedTools } from '../../tools-data'
 import { Footer, SiteHeader } from '../../site-parts'
 import UsedByStrip from '../../used-by-strip'
 import { BTN_PRIMARY, BTN_BIG } from '../../ui'
@@ -20,7 +20,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const t = tools.find((x) => x.slug === slug)
   if (!t) notFound()
-  const others = tools.filter((x) => x.slug !== t.slug && x.who.some((w) => t.who.includes(w))).slice(0, 3)
+  const others = listedTools().filter((x) => x.slug !== t.slug && x.who.some((w) => t.who.includes(w))).slice(0, 3)
   const open = t.cta ? t.cta.label : t.slug === 'coach' ? 'Set up free' : `Open the ${t.name}`
 
   return (

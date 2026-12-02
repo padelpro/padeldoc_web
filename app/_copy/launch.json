@@ -1,5 +1,10 @@
 {
-  "_about": "The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov 2026), at /preview/launch until launch day. \"headline\" is the number of the one shown: Kevin chose 2 on 14 Nov 2026, and LP1's brief gave the fifth on 30 Nov 2026. Change that one number to change it. Every word on the page is here.",
+  "_about": "The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov 2026), the home page since LH1 (Kevin 2 Dec 2026; site.ts LAUNCH_HOME), and still at /preview/launch, never indexed. \"meta\" is the home page's title, description and share card words. \"headline\" is the number of the one shown: Kevin chose 2 on 14 Nov 2026, and LP1's brief gave the fifth on 30 Nov 2026. Change that one number to change it. Every word on the page is here.",
+  "meta": {
+    "title": "The Padel Doc: the padel platform for coaches and their players",
+    "description": "Score your matches on your phone or your watch, tag the video and find out what wins you points. Free for players. Coaches start with 28 days free, no card.",
+    "imageAlt": "The Padel Doc"
+  },
   "headline": 5,
   "headlines": [
     "See what really happens in your matches.",
