@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import path from 'node:path'
 import { siteConfig } from './app/worker-default'
 import { DEMO_MOVED, MAIN_SITE, LAUNCH_HOME, LAUNCH_MOVED } from './app/site'
 
@@ -20,6 +21,18 @@ const nextConfig: NextConfig = {
   // holds Plausible's address (scripts/demo-prebuild.mjs --check). Before, the layout's compiled code kept it, unused,
   // and the check stopped every demo build since 16 Nov (3790cb2).
   env: { NEXT_PUBLIC_PADELDOC_WORKER: worker, PADELDOC_SITE: demo ? 'demo' : '' },
+  // The demo only (DM1, Kevin 2 Dec 2026): the launch page's sign-up form (app/_tools/signup-form.js, the padel-coach-src
+  // release's module) holds production's Worker address, and every demo build since LP1 stopped at its own check. The
+  // demo never draws that form (/ goes to /signin, /preview/launch to thepadeldoc.com, and the demo Worker refuses
+  // sign-up), so its build takes app/_demo/signup-form.js, a stand-in that draws nothing, in its place. thepadeldoc.com's
+  // build has no webpack step here at all, exactly as before.
+  ...(demo ? {
+    webpack: (config, { webpack }) => {
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(/[\\/]_tools[\\/]signup-form(\.js)?$/,
+        path.join(process.cwd(), 'app', '_demo', 'signup-form.js')))
+      return config
+    },
+  } : {}),
   // The demo only: / is Try it as (the player bundle's page at /signin on demo.thepadeldoc.com), and the marketing
   // pages live on thepadeldoc.com. Nothing here on thepadeldoc.com's build.
   async redirects() {
