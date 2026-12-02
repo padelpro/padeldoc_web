@@ -44,6 +44,8 @@
       "kicker": "Afterwards",
       "title": "Tag the video. See the key factors behind every point.",
       "line": "Winners, errors and serves, each tied to the moment in the video. Tap through your winners, or errors by shot type.",
+      "photo": "tagging-laptop",
+      "photoAlt": "A coach reviewing match video on a laptop courtside",
       "shots": [
         { "src": "/images/launch/tagger.webp", "width": 1600, "height": 1075, "alt": "The Match Tagger: the video, the tagged points and the court map of where they were won and lost" }
       ]
@@ -62,6 +64,8 @@
       "kicker": "For coaches",
       "title": "Your players, their matches, your notes.",
       "line": "Link your players, send reviews and clips, and see how they're getting on between lessons.",
+      "photo": "coach-phone",
+      "photoAlt": "A coach and a player looking at a match on a phone",
       "shots": [
         { "src": "/images/product/player-page-1440.webp", "width": 1440, "height": 900, "alt": "A player's page as the coach sees it: the last lesson's notes, what to work on and the sessions before it" }
       ]
@@ -104,7 +108,8 @@
   },
   "closing": {
     "title": "Ready when you are.",
-    "line": "Free for players. Coaches start with 28 days free, no card."
+    "line": "Free for players. Coaches start with 28 days free, no card.",
+    "photoAlt": "A doubles rally on a padel court at dusk"
   },
   "confirm": {
     "working": "One moment.",

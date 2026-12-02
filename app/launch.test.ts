@@ -60,7 +60,7 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
     { id: 'clubs', name: 'Clubs', big: 'Coming soon', line: 'Leagues, courts and your members in one place.' },
   ])
   assert.ok(!/VAT/i.test(JSON.stringify(copy.prices)))
-  assert.deepEqual(copy.closing, { title: 'Ready when you are.', line: 'Free for players. Coaches start with 28 days free, no card.' })
+  assert.deepEqual(copy.closing, { title: 'Ready when you are.', line: 'Free for players. Coaches start with 28 days free, no card.', photoAlt: 'A doubles rally on a padel court at dusk' })
   // The words live in the copy file, not the components.
   const page = (read('./launch-page.tsx') + read('./launch-signup.tsx') + read('./launch-soon.tsx')).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
   for (const w of ['Find out what', 'Sign up free', 'Ready when', 'Coming soon', 'Built by', 'Prices', '€', 'Tell me', 'email you', 'Gym and']) assert.ok(!page.includes(w), `${w} is in the copy file`)
@@ -378,4 +378,39 @@ test('SP1: every link on every page is to a page that exists', async () => {
 test('LH1b: /tools says nothing about box leagues while the launch page is the home page', () => {
   const page = read('./tools/page.tsx')
   assert.match(page, /description: LAUNCH_HOME\n {4}\? 'Every free Padel Doc tool: match tagging and tracking, video analysis, tactics, Americanos, a scoreboard and racket balance\.'/)
+})
+
+// IMG1 (Kevin 2 Dec 2026): three photos. coach-phone in For coaches, tagging-laptop in Tag the video (under the words),
+// dusk-rally behind Ready when you are under a navy shade.
+test('IMG1: the three photos, their files, alt text, lazy loading, phone crops and the closing shade', () => {
+  const byId = Object.fromEntries(copy.sections.map((s: { id: string }) => [s.id, s]))
+  assert.equal(byId['for-coaches'].photo, 'coach-phone')
+  assert.equal(byId['for-coaches'].photoAlt, 'A coach and a player looking at a match on a phone')
+  assert.equal(byId.afterwards.photo, 'tagging-laptop')
+  assert.equal(byId.afterwards.photoAlt, 'A coach reviewing match video on a laptop courtside')
+  assert.equal(copy.closing.photoAlt, 'A doubles rally on a padel court at dusk')
+  // AVIF and JPG at 800, 1350 and the source width (each under 2560), as the hero is.
+  const widths: Record<string, number[]> = { 'coach-phone': [800, 1350, 1448], 'tagging-laptop': [800, 1350, 1672], 'dusk-rally': [800, 1350, 1672] }
+  for (const [name, ws] of Object.entries(widths)) {
+    for (const w of ws) for (const ext of ['avif', 'jpg']) {
+      const f = new URL(`../public/images/launch/${name}-${w}.${ext}`, import.meta.url)
+      assert.ok(existsSync(f), `${name}-${w}.${ext}`)
+      // No metadata: no EXIF block in either kind, no XMP packet.
+      const bytes = readFileSync(f)
+      assert.equal(bytes.includes('Exif'), false, `${name}-${w}.${ext}: Exif`)
+      assert.equal(bytes.includes('<x:xmpmeta'), false, `${name}-${w}.${ext}: XMP`)
+    }
+  }
+  const src = read('./launch-page.tsx')
+  for (const [name, ws] of Object.entries(widths)) assert.ok(src.includes(`'${name}': { widths: [${ws.join(', ')}]`), name)
+  // Lazy, with sizes; the focal points that keep faces, the laptop and the ball in a phone's crop.
+  assert.match(src, /sizes=\{COLUMN_SIZES\} alt=\{alt\} width=\{p\.width\} height=\{p\.height\}\s*loading="lazy"/)
+  assert.match(src, /sizes="100vw" alt=\{copy\.closing\.photoAlt\}[\s\S]{0,200}loading="lazy"/)
+  assert.ok(src.includes("focus: 'object-[50%_30%]'") && src.includes("focus: 'object-[40%_50%]'") && src.includes("focus: 'object-[68%_35%]'"))
+  // The shade: white words 4.5:1 or better even over a pure white pixel of the photo.
+  assert.match(src, /data-photo-shade className="absolute inset-0 bg-navy\/75"/)
+  const lin = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+  const L = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
+  const shaded = [14, 34, 64].map((n) => 0.75 * n + 0.25 * 255)
+  assert.ok((1 + 0.05) / (L(shaded) + 0.05) >= 4.5)
 })

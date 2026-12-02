@@ -50,8 +50,36 @@ function Picture({ shot, frame }: { shot: Shot; frame: string }) {
   )
 }
 
+// The photos (IMG1, Kevin 2 Dec 2026; AI-made): AVIF with a JPEG for the rest, at 800 and 1350 wide and the source's own
+// width (each source is under 2560), no metadata, in public/images/launch/. focus: the point object-position keeps in
+// frame when a phone crops the photo (faces, the phone, the laptop, the ball). phone: the shape on a phone, if not its own.
+type PhotoName = 'coach-phone' | 'tagging-laptop' | 'dusk-rally'
+const PHOTOS: Record<PhotoName, { widths: number[]; width: number; height: number; focus: string; phone?: string }> = {
+  'coach-phone': { widths: [800, 1350, 1448], width: 1448, height: 1086, focus: 'object-[50%_30%]' },
+  'tagging-laptop': { widths: [800, 1350, 1672], width: 1672, height: 941, focus: 'object-[40%_50%]', phone: 'aspect-[4/3] md:aspect-auto' },
+  'dusk-rally': { widths: [800, 1350, 1672], width: 1672, height: 941, focus: 'object-[68%_35%]' },
+}
+const photoSet = (name: PhotoName, ext: string) => PHOTOS[name].widths.map((w) => `/images/launch/${name}-${w}.${ext} ${w}w`).join(', ')
+// In a band's words column: the window less the page's edges on a phone, half the 1104 px row less the gap from md.
+const COLUMN_SIZES = '(min-width: 1152px) 524px, (min-width: 768px) calc(50vw - 52px), calc(100vw - 40px)'
+
+// A band's photo, under its words, in the band's square 2 px frame. Lazy: none is above the fold.
+function Photo({ name, alt, frame }: { name: PhotoName; alt: string; frame: string }) {
+  const p = PHOTOS[name]
+  return (
+    <div data-photo={name} className={`mt-8 border-2 ${frame} bg-ink overflow-hidden`}>
+      <picture>
+        <source type="image/avif" srcSet={photoSet(name, 'avif')} sizes={COLUMN_SIZES} />
+        <img src={`/images/launch/${name}-800.jpg`} srcSet={photoSet(name, 'jpg')} sizes={COLUMN_SIZES} alt={alt} width={p.width} height={p.height}
+          loading="lazy" decoding="async" className={`block w-full h-auto object-cover ${p.focus} ${p.phone || ''}`} />
+      </picture>
+    </div>
+  )
+}
+
 function Feature({ s, band, flip = false }: { s: (typeof S)[number]; band: Band; flip?: boolean }) {
   const b = BAND[band]
+  const photo = (s as { photo?: PhotoName; photoAlt?: string })
   const shots = s.shots as Shot[]
   const pics = shots.length > 1
     ? <div className="flex items-start justify-center gap-4 sm:gap-8">{shots.map((x) => <Picture key={x.src} shot={x} frame={b.frame} />)}</div>
@@ -64,6 +92,7 @@ function Feature({ s, band, flip = false }: { s: (typeof S)[number]; band: Band;
           <h2 id={`${s.id}-title`} className={h2}>{s.title}</h2>
           <span aria-hidden="true" className={`${rule} ${b.rule}`} />
           <p className={`mt-6 max-w-md text-lg leading-relaxed ${b.line}`}>{s.line}</p>
+          {photo.photo && photo.photoAlt && <Photo name={photo.photo} alt={photo.photoAlt} frame={b.frame} />}
         </div>
         <div className={flip ? 'md:order-1' : ''}>{pics}</div>
       </div>
@@ -154,7 +183,18 @@ export default function LaunchPage() {
 
       {/* LP2: under the closing card the band stops at 40/48 px, so no empty navy block sits above the footer (it was this
           band's own 96 px bottom padding, not the footer). */}
-      <section data-band="closing" aria-labelledby="closing-title" className="bg-navy text-paper pt-16 sm:pt-24 pb-10 sm:pb-12">
+      {/* IMG1: the dusk rally behind it, under a navy shade at 75%: white words stay 7.1:1 or better even over a pure white
+          pixel (the photo has some), and the card is solid white. Lazy, the last band on the page. */}
+      <section data-band="closing" aria-labelledby="closing-title" className="relative isolate bg-navy text-paper pt-16 sm:pt-24 pb-10 sm:pb-12">
+        <div data-photo="dusk-rally" className="absolute inset-0 -z-10 overflow-hidden">
+          <picture>
+            <source type="image/avif" srcSet={photoSet('dusk-rally', 'avif')} sizes="100vw" />
+            <img src="/images/launch/dusk-rally-1350.jpg" srcSet={photoSet('dusk-rally', 'jpg')} sizes="100vw" alt={copy.closing.photoAlt}
+              width={PHOTOS['dusk-rally'].width} height={PHOTOS['dusk-rally'].height} loading="lazy" decoding="async"
+              className={`h-full w-full object-cover ${PHOTOS['dusk-rally'].focus}`} />
+          </picture>
+          <div aria-hidden="true" data-photo-shade className="absolute inset-0 bg-navy/75" />
+        </div>
         <div className="mx-auto max-w-6xl px-5 sm:px-6 grid gap-10 md:grid-cols-[minmax(0,1fr)_400px] lg:grid-cols-[minmax(0,1fr)_430px] md:gap-12 md:items-center">
           <div>
             <h2 id="closing-title" className="text-[40px] sm:text-6xl font-bold tracking-tight leading-[1.02] text-balance">{copy.closing.title}</h2>
