@@ -114,7 +114,7 @@ test('the page is at a preview address: today\'s home page is untouched, and no 
 test('coming soon is confirmed first: the box says to check your email, and /launch/confirm posts the link\'s token', async () => {
   const { tokenOf, confirmSaid } = await import('./launch.ts')
   assert.equal(copy.soon.done, 'Check your email to confirm.')
-  assert.equal(confirmSaid('done', 'Training', copy.confirm), 'Done. One email when Training opens.')
+  assert.equal(confirmSaid('done', 'Training', copy.confirm), "Done. You'll get an email once Training is open.")
   assert.equal(confirmSaid('open', 'Academy', copy.confirm), 'Academy is open already.')
   assert.equal(confirmSaid('expired', '', copy.confirm), 'That link has run out. Ask again on the home page.')
   assert.equal(confirmSaid('nonsense', '', copy.confirm), copy.confirm.failed)
@@ -127,6 +127,28 @@ test('coming soon is confirmed first: the box says to check your email, and /lau
   const box = read('./launch-soon.tsx')
   assert.ok(box.includes('JSON.stringify({ ...body, website: trap })') && !box.includes('TODO'))
   for (const v of Object.values(copy.confirm)) assert.ok(!/[–—]/.test(String(v)), String(v))
+})
+
+// LC1 (Kevin 2 Dec 2026): /launch/confirm in the /signin look. Navy page, the wordmark header with its copper rule, the
+// white card with a 6 px copper top, one line, a copper "Back to The Padel Doc" to /. Every state in the same card.
+test('LC1: the confirm page in the /signin look, one line and a copper button home, in every state', async () => {
+  const { confirmSaid } = await import('./launch.ts')
+  for (const name of ['Training', 'Academy', 'Community']) {
+    assert.equal(confirmSaid('done', name, copy.confirm), `Done. You'll get an email once ${name} is open.`)
+  }
+  assert.deepEqual(copy.soon.names.map((n: { name: string }) => n.name), ['Training', 'Academy', 'Community'])
+  assert.equal(copy.confirm.home, 'Back to The Padel Doc')
+  const page = read('./launch/confirm/confirm.tsx')
+  assert.match(page, /className="min-h-screen flex flex-col bg-navy text-paper"/)
+  assert.match(page, /<header className="bg-navy border-b-4 border-copper">/)
+  assert.match(page, /data-confirm-card className="\[color-scheme:light\] bg-paper text-ink border-t-\[6px\] border-copper /)
+  // One line, then the copper button to /; Try again (outlined) only when saving failed.
+  assert.match(page, />\{confirmSaid\(phase, name, C\)\}<\/p>/)
+  assert.match(page, /<a href="\/" data-confirm-home className=\{`w-full \$\{BTN_PRIMARY\}`\}>\{C\.home\}<\/a>/)
+  assert.match(page, /\{phase === 'failed' && \(\s*<button type="button" onClick=\{\(\) => setAgain\(\(n\) => n \+ 1\)\} className=\{`w-full \$\{BTN_SECONDARY\}/)
+  // No old look: no muted side link, no rounded corners, no loose hex.
+  assert.ok(!page.includes('text-muted') && !/\brounded/.test(page) && !/#[0-9a-fA-F]{3,6}\b/.test(page))
+  assert.match(read('./launch/confirm/page.tsx'), /themeColor: '#0e2240'/)
 })
 
 // --- LP1 (Kevin 30 Nov 2026) -------------------------------------------------------------------------------------------

@@ -10,10 +10,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f4f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#141517' },
-  ],
+  // LC1: the page is navy in light and dark (the /signin look), so the phone's bar is navy too.
+  themeColor: '#0e2240',
   colorScheme: 'light dark',
 }
 

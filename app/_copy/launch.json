@@ -108,12 +108,12 @@
   },
   "confirm": {
     "working": "One moment.",
-    "done": "Done. One email when {name} opens.",
+    "done": "Done. You'll get an email once {name} is open.",
     "open": "{name} is open already.",
     "expired": "That link has run out. Ask again on the home page.",
     "failed": "Couldn't save that. Try again.",
     "again": "Try again",
-    "home": "The Padel Doc"
+    "home": "Back to The Padel Doc"
   },
   "footer": {
     "tools": "Free tools",
