@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Footer, SiteHeader } from '../site-parts'
-import { tools } from '../tools-data'
+import { listedTools } from '../tools-data'
 
 export const metadata: Metadata = {
   title: 'All tools',
@@ -18,7 +18,7 @@ export default function Tools() {
         <section className="pt-12">
           <h1 className="text-5xl sm:text-6xl font-bold tracking-tight leading-[1.02]">All tools</h1>
           <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {tools.map((t) => (
+            {listedTools().map((t) => (
               <a key={t.slug} href={`/tools/${t.slug}`} className="group block">
                 <img src={t.shot} alt="" className="aspect-[4/3] w-full rounded-lg object-cover object-top border border-edge" />
                 <h2 className="mt-4 font-bold group-hover:text-accent">{t.name}</h2>

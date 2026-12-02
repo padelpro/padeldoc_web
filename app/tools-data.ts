@@ -1,3 +1,5 @@
+import { LAUNCH_HOME, LAUNCH_MOVED } from './site'
+
 export type Tool = {
   slug: string
   name: string
@@ -204,5 +206,10 @@ export const tools: Tool[] = [
     who: ['coach'],
   },
 ]
+
+// The tools the site links to (LH1, Kevin 2 Dec 2026): while the launch page is the home page, not one whose page
+// goes to it (the box league, site.ts LAUNCH_MOVED), so no card or More tools link lands on the home page.
+export const listedTools = (launchHome: boolean = LAUNCH_HOME): Tool[] =>
+  launchHome ? tools.filter((t) => !LAUNCH_MOVED.includes(`/tools/${t.slug}`)) : tools
 
 export const byWho = (w: 'play' | 'coach' | 'club') => tools.filter((t) => t.who.includes(w))
