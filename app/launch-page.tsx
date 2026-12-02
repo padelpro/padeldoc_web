@@ -2,7 +2,7 @@ import copy from './_copy/launch.json'
 import { headlineOf } from './launch'
 import ComingSoon from './launch-soon'
 import SignUpCard from './launch-signup'
-import { SiteHeader } from './site-parts'
+import { Footer, SiteHeader } from './site-parts'
 import { BTN_PRIMARY } from './ui'
 
 // The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov
@@ -165,18 +165,9 @@ export default function LaunchPage() {
         </div>
       </section>
 
-      {/* The footer: the free tools on the left, Privacy and Terms on the right; on a phone each group its own rows. */}
-      <footer data-launch-footer className="bg-navy text-navy-muted border-t border-paper/15">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6 py-6 text-sm sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <nav aria-label={copy.footer.tools} className="flex flex-wrap items-center gap-x-6">
-            {copy.footer.links.map((l) => <a key={l.href} href={l.href} className="inline-flex items-center justify-center min-h-11 min-w-11 font-semibold hover:text-paper hover:underline underline-offset-4">{l.name}</a>)}
-          </nav>
-          <div className="flex flex-wrap items-center gap-x-6">
-            {/* LH1b: a link marked hidden (Terms, until its page exists) is left out. */}
-            {copy.footer.legal.filter((l) => !('hidden' in l && l.hidden)).map((l) => <a key={l.href} href={l.href} className="inline-flex items-center justify-center min-h-11 min-w-11 font-semibold hover:text-paper hover:underline underline-offset-4">{l.name}</a>)}
-          </div>
-        </div>
-      </footer>
+      {/* The one footer every page has (SP1, site-parts.tsx): the free tools on the left, the rest on the right; on a
+          phone each group its own rows. No gap above it: the closing band is navy too. */}
+      <Footer top="" />
     </div>
   )
 }

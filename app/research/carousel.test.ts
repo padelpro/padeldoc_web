@@ -155,8 +155,8 @@ test('with JavaScript off: a scroll row that snaps, the controls hidden until ca
 
 test('posts without slides: the post page draws them as before, and no real post has slides', () => {
   const page = read('app', 'research', '[slug]', 'page.tsx')
-  assert.ok(page.includes(`) : (\n          <img src={imageUrl(p.image)} alt={copy.imageAlt.replace('{title}', p.title)} className="mt-8 w-full rounded-xl border border-edge bg-panel-2" />\n        )}`),
-    'the hero picture, unchanged, for a post without slides')
+  assert.ok(page.includes(`) : (\n          <img src={imageUrl(p.image)} alt={copy.imageAlt.replace('{title}', p.title)} className="mt-8 w-full border-2 border-line bg-panel-2" />\n        )}`),
+    'the hero picture for a post without slides (SP1: square, in a 2 px frame)')
   const content = join(root, 'content', 'research')
   for (const f of readdirSync(content).filter((f) => f.endsWith('.md'))) {
     const p = postFrom(readFileSync(join(content, f), 'utf8'), f.slice(0, -3))

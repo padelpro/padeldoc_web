@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { SiteHeader } from '../site-parts'
-import { BTN_PRIMARY } from '../ui'
+import { PageTitle, SitePage } from '../site-parts'
+import { BTN_PRIMARY, LINK, LINK_TAP } from '../ui'
 
 export const metadata: Metadata = {
   title: 'Help build padel-vision',
@@ -35,18 +35,18 @@ const ticks = [
   'I understand the model may be used in free and paid products by thepadeldoc.com.',
 ]
 
-const label = 'text-xs font-mono uppercase tracking-[0.2em] text-muted mb-2'
+// SP1 (Kevin 2 Dec 2026): a section heading in the launch page's look, bold, a short copper bar under it (h2rule).
+const label = 'text-xl font-bold tracking-tight'
+const h2rule = <span aria-hidden="true" className="mt-3 mb-4 block h-1 w-12 bg-copper" />
 
 export default function Contribute() {
   return (
-    <>
-      <SiteHeader />
-      <div className="min-h-screen mx-auto max-w-2xl px-6 py-16 sm:py-24">
+    <SitePage>
+      <div className="mx-auto max-w-2xl px-5 sm:px-6 pt-16 sm:pt-24">
         <header className="mb-10">
-          <p className={label}>Community project</p>
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
+          <PageTitle kicker="Community project">
             Help build <span className="whitespace-nowrap">padel-vision</span>
-          </h1>
+          </PageTitle>
         </header>
 
         <p className="text-text/90 leading-relaxed mb-4 max-w-prose">
@@ -59,12 +59,13 @@ export default function Contribute() {
 
         <section>
           <h2 className={label}>How it works</h2>
-          <ol className="border-t border-edge">
+          {h2rule}
+          <ol className="border-t-2 border-line">
             {steps.map((s, i) => (
               <li key={s.title} className="border-b border-edge py-4 flex gap-4">
-                <span className="font-mono text-accent text-sm font-medium w-5 shrink-0">{i + 1}</span>
+                <span className="font-mono text-link text-sm font-bold w-5 shrink-0">{i + 1}</span>
                 <div className="flex flex-col gap-1">
-                  <span className="font-medium">{s.title}</span>
+                  <span className="font-bold">{s.title}</span>
                   <span className="text-muted text-sm leading-relaxed">{s.body}</span>
                 </div>
               </li>
@@ -84,7 +85,8 @@ export default function Contribute() {
 
         <section className="mt-14">
           <h2 className={label}>What you send</h2>
-          <div className="border-t border-edge pt-4 text-text/90 leading-relaxed max-w-prose space-y-3">
+          {h2rule}
+          <div className="border-t-2 border-line pt-4 text-text/90 leading-relaxed max-w-prose space-y-3">
             <p>
               The video file, and a copy of your tags as they are when you press Upload. Changing the match
               afterwards doesn&rsquo;t change the copy.
@@ -95,17 +97,18 @@ export default function Contribute() {
             </p>
             <p>
               How we look after what you send is in our{' '}
-              <a className="text-accent-2 hover:underline" href="/privacy#what">privacy policy</a>.
+              <a className={LINK} href="/privacy#what">privacy policy</a>.
             </p>
           </div>
         </section>
 
         <section className="mt-14">
           <h2 className={label}>What you agree to</h2>
-          <ul className="border-t border-edge">
+          {h2rule}
+          <ul className="border-t-2 border-line">
             {ticks.map((t) => (
               <li key={t} className="border-b border-edge py-3 text-sm text-text/90 flex gap-3">
-                <span className="text-accent font-mono" aria-hidden="true">&#10003;</span>
+                <span className="text-link font-mono font-bold" aria-hidden="true">&#10003;</span>
                 <span>{t}</span>
               </li>
             ))}
@@ -115,14 +118,15 @@ export default function Contribute() {
 
         <section className="mt-14">
           <h2 className={label}>Changing your mind</h2>
-          <div className="border-t border-edge pt-4 text-text/90 leading-relaxed max-w-prose space-y-3">
+          {h2rule}
+          <div className="border-t-2 border-line pt-4 text-text/90 leading-relaxed max-w-prose space-y-3">
             <p>
               Open your remove link and press Remove it. The video and tags are deleted. That can&rsquo;t be
               undone.
             </p>
             <p>
               Lost the link? Email{' '}
-              <a className="text-accent-2 hover:underline" href="mailto:kevin@padelpro.ie">
+              <a className={LINK} href="mailto:kevin@padelpro.ie">
                 kevin@padelpro.ie
               </a>{' '}
               with your contribution ID and we&rsquo;ll remove it.
@@ -130,12 +134,12 @@ export default function Contribute() {
           </div>
         </section>
 
-        <footer className="mt-16 text-sm text-muted">
-          <a className="text-accent-2 hover:underline" href="/">
+        <footer className="mt-16 text-sm">
+          <a className={LINK_TAP} href="/">
             &larr; Back to tools
           </a>
         </footer>
       </div>
-    </>
+    </SitePage>
   )
 }

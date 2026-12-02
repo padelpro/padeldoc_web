@@ -189,7 +189,8 @@ test('the shared header, footer and buttons: navy with a copper rule, square but
   assert.match(parts, /<span className="text-copper">\{H\.brand\[1\]\}<\/span>/)
   assert.match(parts, /const link = 'hidden md:inline-flex/, 'Tools, For coaches and Research from md up')
   assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>/)
-  assert.match(parts, /<footer data-site-footer className="relative mt-12 sm:mt-24 border-t-2 border-ink/)
+  // SP1: one footer on every page, the launch footer's navy look.
+  assert.match(parts, /<footer data-site-footer className=\{`\$\{top\} bg-navy text-navy-muted border-t border-paper\/15`\}>/)
   const account = read('./signed-in-header.tsx')
   assert.match(account, /<a href="\/signin" data-header-login className=\{`ml-auto \$\{BTN_ON_NAVY\}`\}>\{H\.login\}<\/a>/)
   assert.match(account, /<span className="hidden sm:inline-flex"><a href=\{signupHref\} data-header-signup className=\{BTN_PRIMARY\}>\{H\.signup\}<\/a><\/span>/)
@@ -253,7 +254,10 @@ test('LH1b: every link on / is to a page that exists; Terms stays hidden until i
   const terms = copy.footer.legal.find((l: { name: string }) => l.name === 'Terms')
   assert.deepEqual([terms.href, terms.hidden], ['/terms', true])
   assert.match(terms._note, /hidden until the solicitor's Terms page exists, Kevin 2 Dec 2026/)
-  assert.ok(read('./launch-page.tsx').includes("copy.footer.legal.filter((l) => !('hidden' in l && l.hidden)).map("))
+  // SP1: the launch page draws the one footer (site-parts.tsx), which leaves a hidden link out.
+  assert.ok(read('./launch-page.tsx').includes('<Footer top="" />') && !read('./launch-page.tsx').includes('<footer'))
+  assert.ok(read('./site-parts.tsx').includes('const legal = (launchCopy.footer.legal as FooterLink[]).filter(shown)'))
+  assert.ok(read('./site-parts.tsx').includes('const shown = (l: FooterLink) => !l.hidden'))
   // Every link the page draws: the copy's (href, signinHref; hidden ones left out), the shared header's, the sign-up
   // form's own (privacy policy) and the research link.
   const links = new Set<string>()
@@ -265,7 +269,7 @@ test('LH1b: every link on / is to a page that exists; Terms stays hidden until i
     for (const [k, x] of Object.entries(o)) (k === 'href' || k === 'signinHref') && typeof x === 'string' ? links.add(x) : walk(x)
   }
   walk(copy)
-  for (const m of read('./site-parts.tsx').split('export function Community')[0].matchAll(/href="(\/[^"]*)"/g)) links.add(m[1])
+  for (const m of read('./site-parts.tsx').matchAll(/href="(\/[^"]*)"/g)) links.add(m[1])
   for (const m of read('./_tools/signup-form.js').matchAll(/href:"(\/[^"]*)"/g)) links.add(m[1])
   links.add('/research'); links.add('/signin')
   const config = read('../next.config.ts'), netlify = read('../netlify.toml')
@@ -282,6 +286,71 @@ test('LH1b: every link on / is to a page that exists; Terms stays hidden until i
   assert.ok(!exists('/terms'), 'no Terms page yet: when there is one, show the link')
   // Hashes on the page land on a section of it.
   for (const h of [...links].filter((x) => x.startsWith('#'))) assert.ok(read('./launch-page.tsx').includes(`id="${h.slice(1)}"`) || copy.sections.some((s: { id: string }) => s.id === h.slice(1)), h)
+})
+
+// SP1 (Kevin 2 Dec 2026): LH1b's check widened to every page. Every internal link any page or shared part draws (an
+// href written in a .tsx file, every href in the copy files, each listed tool's button and second link, a post's own
+// links in its markdown, the cards to /tools/<slug> and /research/<slug>) goes to a page that exists.
+test('SP1: every link on every page is to a page that exists', async () => {
+  const { readdirSync } = await import('node:fs')
+  const { LAUNCH_HOME, LAUNCH_MOVED } = await import('./site.ts')
+  // tools-data.ts imports './site' with no extension, so node can't load it here: its tools read from the text, one
+  // block per slug, the moved ones (Box League) left out as listedTools() leaves them out.
+  const listed = read('./tools-data.ts').split(/\n {4}slug: '/).slice(1).map((b) => ({
+    slug: b.slice(0, b.indexOf("'")),
+    hrefs: [...b.matchAll(/href: '(\/[^']*)'/g)].map((m) => m[1]),
+  })).filter((t) => !(LAUNCH_HOME && LAUNCH_MOVED.includes(`/tools/${t.slug}`)))
+  assert.ok(listed.length >= 7, listed.map((t) => t.slug).join(' '))
+  const appDir = new URL('./', import.meta.url)
+  const files = (readdirSync(appDir, { recursive: true }) as string[]).map((f) => f.replace(/\\/g, '/'))
+  const links = new Map<string, string>()
+  const add = (href: string, from: string) => { if (href.startsWith('/') && !href.startsWith('//')) links.set(href, from) }
+  for (const f of files.filter((x) => x.endsWith('.tsx') && !x.includes('.test.'))) {
+    // A block drawn only while the launch page is not the home page (the footer's Players, Coaches, Clubs) is left out.
+    const text = LAUNCH_HOME ? read(`./${f}`).replace(/\{!LAUNCH_HOME && <>[\s\S]*?<\/>\}/g, '') : read(`./${f}`)
+    for (const m of text.matchAll(/href=(?:"|\{')(\/[^"'`]*)(?:"|'\})/g)) add(m[1], f)
+  }
+  const walk = (v: unknown, from: string): void => {
+    if (Array.isArray(v)) return v.forEach((x) => walk(x, from))
+    if (!v || typeof v !== 'object') return
+    const o = v as Record<string, unknown>
+    if (o.hidden === true) return
+    for (const [k, x] of Object.entries(o)) (/href$/i.test(k) && typeof x === 'string') ? add(x, from) : walk(x, from)
+  }
+  for (const f of files.filter((x) => x.startsWith('_copy/') && x.endsWith('.json'))) walk(JSON.parse(read(`./${f}`)), f)
+  for (const t of listed) {
+    add(`/tools/${t.slug}`, '/tools')
+    for (const h of t.hrefs) add(h, `tools-data ${t.slug}`)
+  }
+  const posts = new URL('../content/research/', import.meta.url)
+  const released = readdirSync(posts).filter((f) => f.endsWith('.md') && !/^draft: true$/m.test(readFileSync(new URL(f, posts), 'utf8')))
+  for (const f of released) {
+    add(`/research/${f.slice(0, -3)}`, '/research')
+    for (const m of readFileSync(new URL(f, posts), 'utf8').matchAll(/\]\((\/[^)\s]*)\)/g)) add(m[1], f)
+  }
+  const config = read('../next.config.ts'), netlify = read('../netlify.toml')
+  const toolSlugs = new Set(listed.map((t) => t.slug))
+  const postSlugs = new Set(released.map((f) => f.slice(0, -3)))
+  const exists = (href: string): boolean => {
+    const path = href.split(/[?#]/)[0].replace(/\/$/, '')
+    if (path === '') return true
+    if (LAUNCH_HOME && LAUNCH_MOVED.includes(path)) return false   // it lands on the home page: no link should go there
+    const tool = path.match(/^\/tools\/([\w-]+)$/), post = path.match(/^\/research\/([\w-]+)$/)
+    if (tool) return toolSlugs.has(tool[1])
+    if (post && post[1] !== 'feed.xml' && post[1] !== 'latest.json') return postSlugs.has(post[1])
+    return existsSync(new URL(`.${path}/page.tsx`, import.meta.url)) || existsSync(new URL(`.${path}/route.ts`, import.meta.url)) ||
+      existsSync(new URL(`.${path}/route.tsx`, import.meta.url)) ||
+      config.includes(`source: '${path}', destination`) || netlify.includes(`from = "${path}"`) ||
+      existsSync(new URL(`../public${path}/index.html`, import.meta.url)) || existsSync(new URL(`../public${path}`, import.meta.url))
+  }
+  // The old home page and role pages (drawn only while LAUNCH_HOME is off) link to the role pages: those exist.
+  const servedOnly = (from: string) => !(LAUNCH_HOME && /^(home-page|home-parts|role-page|proof|reviews-strip|usage-numbers|used-by-strip)\.tsx$|^_copy\/(home|players|coaches|clubs)\.json$/.test(from))
+  const checked = [...links].filter(([, from]) => servedOnly(from))
+  assert.ok(checked.length >= 30, `${checked.length} links`)
+  for (const [h, from] of checked) assert.ok(exists(h), `${h} (from ${from}) has no page`)
+  // The one footer's own links, every one of them.
+  for (const h of ['/tools', '/research', '/about', '/privacy', '/cookies', '/scoreboard', '/americano', '/balance', '/tactics']) assert.ok(links.has(h) && exists(h), h)
+  assert.ok(!exists('/terms'), 'Terms stays hidden until its page exists')
 })
 
 test('LH1b: /tools says nothing about box leagues while the launch page is the home page', () => {

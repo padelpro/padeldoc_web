@@ -119,15 +119,16 @@ export default function HomePage() {
           </section>
         </React.Fragment>))}
 
-        <div className="mx-auto max-w-6xl px-6 pb-16">
+        <div className="mx-auto max-w-6xl px-6">
           <UsedByStrip className="mt-12 sm:mt-24" />
           <ReviewsStrip className="mt-10 sm:mt-16" />
           {/* Latest research (Kevin 18 Nov 2026, spot A): in the gap Help build padel-vision had, which then sits just
               under it, the two research items together. No released post: no card, and the band is as it was. */}
           {latest ? <><LatestResearchCard post={latest} className="mt-12 sm:mt-24" /><Community top="mt-6" /></> : <Community />}
-          <Footer />
         </div>
       </div>
+      {/* SP1: the one footer, full width under the page. */}
+      <Footer />
     </>
   )
 }

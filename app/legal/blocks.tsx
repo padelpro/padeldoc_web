@@ -1,5 +1,8 @@
 // Renders the policy data (privacy-content.ts, cookie-content.ts) in the site's own type and colours.
 import type { Block } from './privacy-content'
+import { LINK_TAP } from '../ui'
+
+const tap = 'inline-flex items-center min-h-11 font-semibold hover:underline underline-offset-4'
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
@@ -19,10 +22,11 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
 
 export function LegalFooter() {
   return (
-    <footer className="mt-16 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-      <a className="text-accent-2 hover:underline" href="/">← Back to tools</a>
-      <a className="hover:text-text" href="/privacy">Privacy</a>
-      <a className="hover:text-text" href="/cookies">Cookies</a>
+    // SP1: the new look's links, each at least 44 px to tap.
+    <footer className="mt-16 flex flex-wrap gap-x-6 text-sm text-muted">
+      <a className={LINK_TAP} href="/">← Back to tools</a>
+      <a className={`${tap} hover:text-text`} href="/privacy">Privacy</a>
+      <a className={`${tap} hover:text-text`} href="/cookies">Cookies</a>
     </footer>
   )
 }
