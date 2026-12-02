@@ -114,9 +114,10 @@ export default function RolePage({ id, copy: c }: { id: RoleId; copy: RoleCopy }
             <div className="mt-6">{button}</div>
           </section>
 
-          <div className="pb-16"><Footer /></div>
         </div>
       </div>
+      {/* SP1: the one footer, full width under the page. */}
+      <Footer />
     </>
   )
 }

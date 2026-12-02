@@ -32,7 +32,8 @@ test('the research pages: "Back to the app" for a signed-in visitor, and the New
   assert.equal(copy.backToApp, 'Back to the app')
   for (const f of [['app', 'research', 'page.tsx'], ['app', 'research', '[slug]', 'page.tsx']]) {
     const page = read(...f)
-    assert.match(page, /<SiteHeader back=\{copy\.backToApp\} \/>/, f.join('/'))
+    // SP1: the page's frame (site-parts.tsx SitePage) hands it to the header.
+    assert.match(page, /<SitePage back=\{copy\.backToApp\}>/, f.join('/'))
     assert.match(page, /<SeenMark date=\{latestPost\(/, f.join('/'))
   }
   const header = read('app', 'signed-in-header.tsx')

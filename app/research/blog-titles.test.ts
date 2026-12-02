@@ -29,7 +29,9 @@ test('kicker: read when present, trimmed; absent leaves the post exactly as befo
 
 test('kicker: drawn above the title on the post page only, never on the /research card or the home card', () => {
   const post = read('app', 'research', '[slug]', 'page.tsx')
-  assert.match(post, /\{p\.kicker && <p [^>]*>\{p\.kicker\}<\/p>\}\s*<h1/, 'the post page: the kicker, then the title')
+  // SP1: through the site's PageTitle, which draws the kicker (when there is one), then the title.
+  assert.match(post, /<PageTitle kicker=\{p\.kicker\}[^>]*>\{p\.title\}<\/PageTitle>/, 'the post page: the kicker, then the title')
+  assert.match(read('app', 'site-parts.tsx'), /\{kicker && <p [^>]*>\{kicker\}<\/p>\}\s*<h1/, 'PageTitle: the kicker, then the title')
   assert.ok(!read('app', 'research', 'page.tsx').includes('kicker'), 'not on the list card')
   assert.ok(!read('app', 'research', 'latest-card.tsx').includes('kicker'), 'not on the home card')
   // The date once on each: one <time> on the card and one on the post page.

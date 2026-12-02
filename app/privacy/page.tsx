@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { intro, sections, VERSION, CONTACT } from '../legal/privacy-content'
 import { Blocks, LegalFooter } from '../legal/blocks'
-import { SiteHeader } from '../site-parts'
+import { PageTitle, SitePage } from '../site-parts'
 import { IS_DEMO } from '../site'
+import { CARD, LEGAL_H2, LINK, LINK_TAP } from '../ui'
 import { DemoPrivacy } from '../_demo/privacy'
 
 export const metadata: Metadata = {
@@ -15,33 +16,34 @@ export default function Privacy() {
   // The demo build: the demo's own short notice in place of the policy (padel-coach-src specs/demo-site-spec.md 9.4).
   if (IS_DEMO) return <DemoPrivacy />
   return (
-    <>
-      <SiteHeader />
-      <div className="min-h-screen mx-auto max-w-2xl px-6 py-16 sm:py-24">
+    <SitePage>
+      {/* SP1 (Kevin 2 Dec 2026): the launch page's look. The title with the copper bar, the contents in a square card with
+          a 2 px line (each link 44 px to tap), section headings with a short copper bar, copper-dark links. Words unchanged. */}
+      <div className="mx-auto max-w-2xl px-5 sm:px-6 pt-16 sm:pt-24">
         <header className="mb-10">
-          <p className="text-xs font-mono uppercase tracking-[0.2em] text-muted mb-3">Legal</p>
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Privacy policy</h1>
-          <p className="mt-3 text-sm text-muted">{VERSION} · Questions to <a className="text-accent-2 hover:underline" href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+          <PageTitle kicker="Legal">Privacy policy</PageTitle>
+          <p className="mt-5 text-sm text-muted">{VERSION} · Questions to <a className={LINK} href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
         </header>
 
         <Blocks blocks={intro} />
 
-        <nav aria-label="Sections" className="my-8 rounded-lg border border-edge bg-panel p-5 text-sm">
-          <ul className="space-y-1.5">
-            {sections.map((s) => <li key={s.id}><a className="text-accent-2 hover:underline" href={`#${s.id}`}>{s.title}</a></li>)}
+        <nav aria-label="Sections" data-contents className={`my-8 ${CARD} px-5 py-3 text-sm`}>
+          <ul>
+            {sections.map((s) => <li key={s.id}><a className={LINK_TAP} href={`#${s.id}`}>{s.title}</a></li>)}
           </ul>
         </nav>
 
         {sections.map((s) => (
           <section key={s.id} id={s.id} className="mt-12 scroll-mt-8">
-            <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>
+            <h2 className={LEGAL_H2}>{s.title}</h2>
+            <span aria-hidden="true" className="mt-3 block h-1 w-12 bg-copper" />
             <Blocks blocks={s.blocks} />
           </section>
         ))}
 
-        <p className="mt-12 text-sm text-muted">{VERSION}. Our <a className="text-accent-2 hover:underline" href="/cookies">cookie policy</a> lists everything stored on your device.</p>
+        <p className="mt-12 text-sm text-muted">{VERSION}. Our <a className={LINK} href="/cookies">cookie policy</a> lists everything stored on your device.</p>
         <LegalFooter />
       </div>
-    </>
+    </SitePage>
   )
 }

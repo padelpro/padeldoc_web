@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { Footer, SiteHeader } from '../../site-parts'
+import { PageTitle, SitePage } from '../../site-parts'
+import { LINK_TAP, TAG, TAG_OUTLINE } from '../../ui'
 import { IS_DEMO, MAIN_SITE } from '../../site'
 import copy from '../../_copy/research.json'
 import { AUTHOR, articleJsonLd, imageUrl, latestPost, loadPosts, longDate, postPath, renderMarkdown } from '../posts'
@@ -43,19 +44,22 @@ export default async function ResearchPost({ params }: { params: Promise<{ slug:
   const p = find(slug)
   if (!p) notFound()
   return (
-    <>
-      <SiteHeader back={copy.backToApp} />
+    <SitePage back={copy.backToApp}>
       <SeenMark date={latestPost(loadPosts())?.date ?? null} />
+      {/* SP1 (Kevin 2 Dec 2026): the launch page's look. The kicker in copper caps, the title with the copper bar, the
+          type a square copper tag; the hero picture in a square 2 px frame; the body's headings, quotes and tables in
+          globals.css .r-body. */}
       <article className="mx-auto max-w-[720px] px-4 sm:px-6 pt-8 sm:pt-14">
-        <a href="/research" className="inline-flex items-center min-h-11 text-sm text-muted hover:text-text">{copy.heading}</a>
-        {p.kicker && <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-accent">{p.kicker}</p>}
-        <h1 className={`${p.kicker ? 'mt-1' : 'mt-2'} text-[32px] sm:text-5xl font-bold tracking-tight leading-[1.1] text-balance`}>{p.title}</h1>
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
+        <a href="/research" className="inline-flex items-center min-h-11 text-sm font-semibold text-muted hover:text-text hover:underline underline-offset-4">{copy.heading}</a>
+        <div className="mt-2">
+          <PageTitle kicker={p.kicker} size="text-[32px] sm:text-5xl">{p.title}</PageTitle>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-muted">
           <time dateTime={p.date}>{longDate(p.date)}</time>
           <span aria-hidden="true">·</span>
           <span>{AUTHOR}</span>
-          <span className="rounded-full border border-accent/50 px-2 py-0.5 text-xs font-semibold text-accent">{copy.types[p.type]}</span>
-          {p.draft && <span className="rounded-full bg-panel-2 px-2 py-0.5 text-xs font-semibold">{copy.draft}</span>}
+          <span className={TAG}>{copy.types[p.type]}</span>
+          {p.draft && <span className={`${TAG_OUTLINE} text-text`}>{copy.draft}</span>}
         </div>
         {/* With slides (Kevin 24 Nov 2026): the carousel takes the hero picture's place, above the body. Without: as before. */}
         {p.slides ? (
@@ -64,18 +68,15 @@ export default async function ResearchPost({ params }: { params: Promise<{ slug:
             <CarouselWire liveLabel={copy.carousel.live} />
           </>
         ) : (
-          <img src={imageUrl(p.image)} alt={copy.imageAlt.replace('{title}', p.title)} className="mt-8 w-full rounded-xl border border-edge bg-panel-2" />
+          <img src={imageUrl(p.image)} alt={copy.imageAlt.replace('{title}', p.title)} className="mt-8 w-full border-2 border-line bg-panel-2" />
         )}
         <div className="r-body mt-8" dangerouslySetInnerHTML={{ __html: renderMarkdown(p.body) }} />
-        <footer className="mt-14 border-t border-edge pt-6">
-          <p className="text-base sm:text-[17px] leading-[1.6] font-medium">{copy.footerLine}</p>
-          <a href="/research" className="mt-1 inline-flex items-center min-h-11 font-semibold text-accent-2 hover:underline">{copy.back}</a>
+        <footer className="mt-14 border-t-2 border-line pt-6">
+          <p className="text-base sm:text-[17px] leading-[1.6] font-bold">{copy.footerLine}</p>
+          <a href="/research" className={`mt-1 ${LINK_TAP}`}>{copy.back}</a>
         </footer>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd(p) }} />
-      <div className="mx-auto max-w-6xl px-6">
-        <Footer />
-      </div>
-    </>
+    </SitePage>
   )
 }

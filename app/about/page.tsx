@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { SiteHeader } from '../site-parts'
+import { PageTitle, SitePage } from '../site-parts'
+import { LINK_TAP } from '../ui'
 
 export const metadata: Metadata = {
   title: { absolute: 'About — The Padel Doc' },
@@ -8,11 +9,11 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <>
-      <SiteHeader />
-      <div className="min-h-screen mx-auto max-w-2xl px-6 py-16 sm:py-24">
+    <SitePage>
+      {/* SP1 (Kevin 2 Dec 2026): the launch page's look, the title with the copper bar. Words unchanged. */}
+      <div className="mx-auto max-w-2xl px-5 sm:px-6 pt-16 sm:pt-24">
         <header className="mb-10">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">About</h1>
+          <PageTitle>About</PageTitle>
         </header>
 
         <p className="text-text/90 leading-relaxed mb-14 max-w-prose">
@@ -31,12 +32,12 @@ export default function About() {
           tell me and I'll probably build it.
         </p>
 
-        <footer className="mt-16 text-sm text-muted">
-          <a className="text-accent-2 hover:underline" href="/">
+        <footer className="mt-16 text-sm">
+          <a className={LINK_TAP} href="/">
             ← Back to tools
           </a>
         </footer>
       </div>
-    </>
+    </SitePage>
   )
 }
