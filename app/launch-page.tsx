@@ -172,7 +172,8 @@ export default function LaunchPage() {
             {copy.footer.links.map((l) => <a key={l.href} href={l.href} className="inline-flex items-center justify-center min-h-11 min-w-11 font-semibold hover:text-paper hover:underline underline-offset-4">{l.name}</a>)}
           </nav>
           <div className="flex flex-wrap items-center gap-x-6">
-            {copy.footer.legal.map((l) => <a key={l.href} href={l.href} className="inline-flex items-center justify-center min-h-11 min-w-11 font-semibold hover:text-paper hover:underline underline-offset-4">{l.name}</a>)}
+            {/* LH1b: a link marked hidden (Terms, until its page exists) is left out. */}
+            {copy.footer.legal.filter((l) => !('hidden' in l && l.hidden)).map((l) => <a key={l.href} href={l.href} className="inline-flex items-center justify-center min-h-11 min-w-11 font-semibold hover:text-paper hover:underline underline-offset-4">{l.name}</a>)}
           </div>
         </div>
       </footer>
