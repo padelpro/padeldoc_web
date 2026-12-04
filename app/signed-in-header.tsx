@@ -10,7 +10,7 @@ import H from './_copy/header.json'
 const ME_URL = `${WORKER}/v1/me`
 const TIMEOUT_MS = 6000
 
-type Who = { phase: 'out' } | { phase: 'checking' } | { phase: 'in'; role: Role; name: string }
+export type Who = { phase: 'out' } | { phase: 'checking' } | { phase: 'in'; role: Role; name: string }
 
 // One read per page load.
 let pending: Promise<Who> | null = null
@@ -37,8 +37,9 @@ function whoIsIn(): Promise<Who> {
 }
 
 // Rendered on the server as a visitor (no key there); on this device, a stored key hides Log in until /v1/me says
-// whose it is, then shows their one button. No key: nothing changes.
-function useWho(): Who {
+// whose it is, then shows their one button. No key: nothing changes. The phone's menu and the launch page's sticky bar
+// read it too (SW1): whoIsIn is one read however many ask.
+export function useWho(): Who {
   const [who, setWho] = useState<Who>({ phase: 'out' })
   useEffect(() => {
     let live = true
@@ -53,26 +54,28 @@ function useWho(): Who {
 }
 
 // The top bar's right side (LP1, Kevin 30 Nov 2026: the new look on navy): Log in, outlined in white, and Sign up free,
-// copper; a phone shows Log in only. Signed in: the visitor's first name and their one button (the home page's
+// copper. Signed in: the visitor's first name and their one button (the home page's
 // "Signed in as" line went, Kevin 2 Nov 2026).
 // back (the research pages, Kevin 23 Nov 2026): the signed-in visitor's one button says it, "Back to the app".
 // signupHref: the sign-up page, or the launch page's own card.
+// SW1 (Kevin 4 Dec 2026): from md up only, exactly as it was (md:contents: its buttons sit in the header's own row). On
+// a phone the header is the wordmark and the menu button, and all of this is in the menu (site-menu.tsx).
 export function HeaderAccount({ back, signupHref = '/signin#new' }: { back?: string; signupHref?: string }) {
   const who = useWho()
   if (who.phase === 'checking') return <span className="ml-auto" />
   if (who.phase === 'in') {
     const home = HOME[who.role]
     return (
-      <>
+      <span data-header-account className="hidden md:contents">
         {who.name && <span className="ml-auto hidden sm:inline text-[15px] font-semibold">{who.name}</span>}
         <a href={home.href} className={`${who.name ? 'ml-auto sm:ml-0 ' : 'ml-auto '}${BTN_PRIMARY}`}>{back || home.label}</a>
-      </>
+      </span>
     )
   }
   return (
-    <>
+    <span data-header-account className="hidden md:contents">
       <a href="/signin" data-header-login className={`ml-auto ${BTN_ON_NAVY}`}>{H.login}</a>
       <span className="hidden sm:inline-flex"><a href={signupHref} data-header-signup className={BTN_PRIMARY}>{H.signup}</a></span>
-    </>
+    </span>
   )
 }

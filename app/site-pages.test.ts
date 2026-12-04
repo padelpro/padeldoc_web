@@ -7,8 +7,8 @@ const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8')
 
 const PAGES = ['./tools/page.tsx', './tools/[slug]/page.tsx', './research/page.tsx', './research/[slug]/page.tsx',
   './about/page.tsx', './privacy/page.tsx', './cookies/page.tsx', './contribute/page.tsx']
-// The parts those pages draw, and the demo's privacy notice.
-const PARTS = ['./site-parts.tsx', './ui.ts', './legal/blocks.tsx', './research/latest-card.tsx', './_demo/privacy.tsx']
+// The parts those pages draw (SW1: the phone's menu in the header too), and the demo's privacy notice.
+const PARTS = ['./site-parts.tsx', './site-menu.tsx', './ui.ts', './legal/blocks.tsx', './research/latest-card.tsx', './_demo/privacy.tsx']
 
 test('SP1: no rounded corners and none of the old accents on the site pages and their parts', () => {
   for (const f of [...PAGES, ...PARTS]) {
