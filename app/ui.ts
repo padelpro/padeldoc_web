@@ -7,6 +7,9 @@ export const BTN_PRIMARY = `${base} border-copper bg-copper text-paper hover:bg-
 export const BTN_SECONDARY = `${base} border-current bg-transparent text-current hover:bg-ink/5 focus-visible:outline-current`
 // A bigger pair for a page's main call (the old pages' hero buttons): the same, a step up.
 export const BTN_BIG = 'min-h-14 px-7 text-lg'
+// A phone's main buttons (SW1, Kevin 4 Dec 2026: the menu's pair and the sticky Sign up free): 52 px tall, the full
+// width of their box. With BTN_PRIMARY or BTN_SECONDARY.
+export const BTN_TALL = 'h-[52px] w-full'
 // On navy (the header): the outline and its words white.
 export const BTN_ON_NAVY = `${base} border-paper bg-transparent text-paper hover:bg-paper/10 focus-visible:outline-paper`
 

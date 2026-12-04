@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import SignUpForm, { type SignUpLook } from './_tools/signup-form'
 import copy from './_copy/launch.json'
+import { ROLE_EVENT } from './phone'
 
 // The launch page's sign-up card (LP1, Kevin 30 Nov 2026): white, a copper top edge, "Sign up free", the player or coach
 // switch, then THE sign-up form: padel-coach-src's SignUpForm (src/coach/SignUpForm.jsx, the tools' join pages' own),
@@ -38,6 +39,12 @@ const look = (id: string): SignUpLook => ({
 
 export default function SignUpCard({ id }: { id: string }) {
   const [role, setRole] = useState<Role>('player')
+  // SW1: the players' price card's Sign up free comes here with "I'm a player" picked, whatever was picked before.
+  useEffect(() => {
+    const onRole = (e: Event) => { const r = (e as CustomEvent).detail; if (r === 'player' || r === 'coach') setRole(r) }
+    window.addEventListener(ROLE_EVENT, onRole)
+    return () => window.removeEventListener(ROLE_EVENT, onRole)
+  }, [])
   const tab = (r: Role) => `min-h-12 px-2 text-base font-bold ${role === r ? 'bg-ink text-paper' : 'bg-paper text-ink hover:bg-ink/5'}`
   return (
     <section id={id} data-signup-card={id} aria-labelledby={`${id}-title`} style={{ colorScheme: 'light' }}

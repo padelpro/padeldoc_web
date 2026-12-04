@@ -53,17 +53,24 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.deepEqual([copy.soon.open, copy.soon.send, copy.soon.tick, copy.soon.said], ['Tell me', 'Tell me', '✓', "We'll email you"])
   // LP2: Prices, every price as copy, no VAT wording.
   assert.equal(copy.prices.title, 'Prices')
+  // SW1 (Kevin 4 Dec 2026): LP2's words kept; the coaches' card gains the later price (struck through before the
+  // founding one) and its words for a screen reader, the players' card a button on a phone.
   assert.deepEqual(copy.prices.cards, [
-    { id: 'players', name: 'Players', big: 'Free', line: 'Free with your coach. Free for every player at launch.' },
-    { id: 'coaches', name: 'Coaches', big: '€10 a month', line: 'Founding price for the first 100 coaches, kept while you stay subscribed. 28 days free first, no card.',
+    { id: 'players', name: 'Players', big: 'Free', line: 'Free with your coach. Free for every player at launch.', phoneButton: 'Sign up free', phoneHref: '#sign-up' },
+    { id: 'coaches', name: 'Coaches', later: '€29', laterSaid: '€29 a month after the first 100 coaches.', big: '€10 a month',
+      line: 'Founding price for the first 100 coaches, kept while you stay subscribed. 28 days free first, no card.',
       small: 'After the first 100: €29 a month or €290 a year.', button: 'Sign up free', href: '/coach/join' },
     { id: 'clubs', name: 'Clubs', big: 'Coming soon', line: 'Leagues, courts and your members in one place.' },
   ])
   assert.ok(!/VAT/i.test(JSON.stringify(copy.prices)))
   assert.deepEqual(copy.closing, { title: 'Ready when you are.', line: 'Free for players. Coaches start with 28 days free, no card.', photoAlt: 'A doubles rally on a padel court at dusk' })
-  // The words live in the copy file, not the components.
-  const page = (read('./launch-page.tsx') + read('./launch-signup.tsx') + read('./launch-soon.tsx')).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
-  for (const w of ['Find out what', 'Sign up free', 'Ready when', 'Coming soon', 'Built by', 'Prices', '€', 'Tell me', 'email you', 'Gym and']) assert.ok(!page.includes(w), `${w} is in the copy file`)
+  // The words live in the copy file, not the components (SW1: the price cards, the sticky bar and the phone's menu too).
+  const page = ['./launch-page.tsx', './launch-signup.tsx', './launch-soon.tsx', './launch-prices.tsx', './launch-sticky.tsx', './site-menu.tsx'].map(read).join('\n')
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
+  for (const w of ['Find out what', 'Sign up free', 'Ready when', 'Coming soon', 'Built by', 'Prices', '€', 'Tell me', 'email you', 'Gym and',
+    'Swipe for', 'Show the', 'Coaches get', 'Every feature', 'Your players', 'Tracker', 'Tagger', 'Analyser', 'Tactics Board', 'Balance', '28 days', 'Log in', 'Close menu', 'For coaches', 'Research']) {
+    assert.ok(!page.includes(w), `${w} is in the copy file`)
+  }
   // LP2: the credit is a slim strip straight under the header (this page only), and its old navy band is gone; Prices
   // sits just before Ready when you are.
   const src = read('./launch-page.tsx')
@@ -175,7 +182,9 @@ test('the sign-up card is the real form: padel-coach-src\'s SignUpForm, its 18 t
   const page = read('./launch-page.tsx')
   assert.match(page, /<SignUpCard id="sign-up" \/>/)
   assert.match(page, /<SignUpCard id="sign-up-again" \/>/)
-  assert.match(page, /<SiteHeader signupHref="#sign-up" coaches="#for-coaches" \/>/)
+  // SW1: the header, the phone's menu and the sticky bar all go to the one card.
+  assert.match(page, /\nconst SIGN_UP = '#sign-up'\n/)
+  assert.match(page, /<SiteHeader signupHref=\{SIGN_UP\} coaches="#for-coaches" prices="#prices" \/>/)
 })
 
 test('LAUNCH_HOME is on (LH1): / is the launch page; /preview/launch stays noindex, never in the sitemap', () => {
@@ -205,7 +214,7 @@ test('the new look\'s colours meet WCAG AA where they carry words', () => {
   assert.match(read('./globals.css'), /\[data-launch\] \{ --color-lp-band: #1c1e21;/)
 })
 
-test('the shared header, footer and buttons: navy with a copper rule, square buttons, a phone shows the wordmark and Log in', () => {
+test('the shared header, footer and buttons: navy with a copper rule, square buttons; Log in and Sign up free from md up (SW1: a phone has the menu)', () => {
   const parts = read('./site-parts.tsx')
   assert.match(parts, /<header data-site-header className="bg-navy text-paper border-b-4 border-copper">/)
   assert.match(parts, /<span className="text-copper">\{H\.brand\[1\]\}<\/span>/)
@@ -216,6 +225,8 @@ test('the shared header, footer and buttons: navy with a copper rule, square but
   const account = read('./signed-in-header.tsx')
   assert.match(account, /<a href="\/signin" data-header-login className=\{`ml-auto \$\{BTN_ON_NAVY\}`\}>\{H\.login\}<\/a>/)
   assert.match(account, /<span className="hidden sm:inline-flex"><a href=\{signupHref\} data-header-signup className=\{BTN_PRIMARY\}>\{H\.signup\}<\/a><\/span>/)
+  // SW1: both, and the signed-in visitor's name and button, are drawn from md up only, in the header's own row as before.
+  assert.equal(account.match(/<span data-header-account className="hidden md:contents">/g)?.length, 2, 'signed in and signed out')
   const ui = read('./ui.ts')
   assert.match(ui, /rounded-none border-2/)
   assert.match(ui, /min-h-11/)
@@ -413,4 +424,258 @@ test('IMG1: the three photos, their files, alt text, lazy loading, phone crops a
   const L = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
   const shaded = [14, 34, 64].map((n) => 0.75 * n + 0.25 * 255)
   assert.ok((1 + 0.05) / (L(shaded) + 0.05) >= 4.5)
+})
+
+// --- SW1 (Kevin 4 Dec 2026): the website on a phone ----------------------------------------------------------------
+// Below md only: a menu button and a full-screen menu, the price cards as one row you swipe, what coaches get under
+// it, and a sticky Sign up free. From md up the site is as it was, but for the struck later price on the coaches' card.
+
+const header = JSON.parse(read('./_copy/header.json'))
+const code = (f: string) => read(f).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
+
+test('SW1: the header on a phone is the wordmark and one 44 px menu button, named, with an SVG icon', () => {
+  assert.deepEqual([header.menu, header.close, header.prices, header.built], ['Menu', 'Close menu', 'Prices', "Built by Dr Kevin O'Brien"])
+  const menu = code('./site-menu.tsx')
+  assert.match(menu, /^'use client'/)
+  assert.match(menu, /<button ref=\{button\} type="button" data-menu-button aria-label=\{open \? H\.close : H\.menu\} aria-expanded=\{open\} aria-controls=\{ID\} onClick=\{toggle\}/)
+  assert.match(menu, /className="md:hidden ml-auto -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center text-paper /, '44 px each way, a phone only, white on navy')
+  assert.match(menu, /\{open \? <Cross \/> : <Bars \/>\}/)
+  // Icons are inline SVG, never a text character, and hidden from a screen reader (the button has the name).
+  assert.equal(menu.match(/<svg aria-hidden="true"/g)?.length, 3, 'the bars, the cross and the chevron')
+  assert.ok(!/[☰≡✕×›»]/.test(menu), 'no text character for an icon')
+  // The header itself is untouched: its height, colours and copper rule, and the desktop links from md.
+  const parts = read('./site-parts.tsx')
+  assert.match(parts, /<header data-site-header className="bg-navy text-paper border-b-4 border-copper">/)
+  assert.match(parts, /<div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center gap-4 lg:gap-7">/)
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>\s*\{\/\*[^*]*\*\/\}\s*<SiteMenu rows=\{rows\} signupHref=\{signupHref\} back=\{back\} \/>/)
+})
+
+test('SW1: the menu\'s four rows go where the desktop header\'s links go; Prices to the Prices band', async () => {
+  const { menuRows, pricesHref } = await import('./phone.ts')
+  const words = { tools: header.tools, coaches: header.coaches, prices: header.prices, research: 'Research' }
+  // On the launch page: its own bands. On any other page: the home page's.
+  assert.deepEqual(menuRows(words, { coaches: '#for-coaches', prices: '#prices', research: '/research' }), [
+    { id: 'tools', label: 'Tools', href: '/tools' },
+    { id: 'coaches', label: 'For coaches', href: '#for-coaches' },
+    { id: 'prices', label: 'Prices', href: '#prices' },
+    { id: 'research', label: 'Research', href: '/research' },
+  ])
+  assert.deepEqual(menuRows(words, { coaches: '/#for-coaches', prices: pricesHref(true), research: '/research' }).map((r) => r.href), ['/tools', '/#for-coaches', '/#prices', '/research'])
+  assert.equal(pricesHref(false), '/preview/launch#prices', 'while the launch page is not the home page')
+  assert.equal(pricesHref(true, true, 'https://thepadeldoc.com'), 'https://thepadeldoc.com/#prices', 'the demo build has no launch page')
+  assert.equal(JSON.parse(read('./_copy/research.json')).nav, 'Research')
+  const parts = read('./site-parts.tsx')
+  assert.ok(parts.includes("const rows = menuRows({ tools: H.tools, coaches: H.coaches, prices: H.prices, research: research.label }, { coaches, prices, research: research.href })"))
+  assert.ok(parts.includes('prices = pricesHref(LAUNCH_HOME, IS_DEMO, MAIN_SITE)'))
+  // The desktop's own links, the same three addresses.
+  assert.match(parts, /<a href="\/tools" className=\{link\}>\{H\.tools\}<\/a>\s*<a href=\{coaches\} className=\{link\}>\{H\.coaches\}<\/a>\s*<a href=\{research\.href\} className=\{link\}>\{research\.label\}<\/a>/)
+  // The band is there to land on, clear of the header.
+  assert.match(read('./launch-page.tsx'), /<section id="prices" data-band="prices" aria-labelledby="prices-title" className="[^"]*scroll-mt-16"/)
+  // Each row: 64 px or more, 20 px words, a hairline under it, a chevron; a tap closes the menu.
+  const menu = code('./site-menu.tsx')
+  assert.match(menu, /<li key=\{r\.id\} className="border-b border-edge">\s*<a href=\{r\.href\} data-menu-row=\{r\.id\} onClick=\{\(\) => close\(false\)\}\s*className="flex min-h-16 items-center justify-between gap-4 px-5 text-xl font-semibold /)
+  assert.match(menu, /\{r\.label\}<Chevron \/>/)
+})
+
+test('SW1: the menu\'s buttons, signed out and signed in', () => {
+  const menu = code('./site-menu.tsx')
+  // Signed out: Sign up free (the shared primary button) to where the header's goes, then Log in (the shared secondary
+  // button), each 52 px and the full width.
+  assert.match(menu, /<a href=\{signupHref\} data-menu-signup onClick=\{\(\) => close\(false\)\} className=\{`\$\{BTN_PRIMARY\} \$\{BTN_TALL\}`\}>\{H\.signup\}<\/a>\s*<a href="\/signin" data-menu-login className=\{`\$\{BTN_SECONDARY\} \$\{BTN_TALL\}`\}>\{H\.login\}<\/a>/)
+  assert.match(read('./ui.ts'), /export const BTN_TALL = 'h-\[52px\] w-full'/)
+  assert.match(read('./signed-in-header.tsx'), /<a href="\/signin" data-header-login /, 'Log in goes where the header\'s does')
+  // Signed in: their name and their one button, as the desktop header's (the same words, the same place), and no
+  // Sign up free or Log in.
+  assert.match(menu, /const home = who\.phase === 'in' \? HOME\[who\.role\] : null/)
+  assert.match(menu, /\{home \? \(\s*<>\s*\{who\.phase === 'in' && who\.name && <p data-menu-name [^>]*>\{who\.name\}<\/p>\}\s*<a href=\{home\.href\} data-menu-home className=\{`\$\{BTN_PRIMARY\} \$\{BTN_TALL\}`\}>\{back \|\| home\.label\}<\/a>\s*<\/>\s*\) : who\.phase === 'out' \? \(/)
+  assert.match(read('./signed-in-header.tsx'), /<a href=\{home\.href\} className=\{`[^`]*\$\{BTN_PRIMARY\}`\}>\{back \|\| home\.label\}<\/a>/)
+  assert.match(menu, /import \{ useWho \} from '\.\/signed-in-header'/)
+  assert.match(read('./signed-in-header.tsx'), /export function useWho\(\): Who \{/)
+  // Last, one small centred line, whoever it is. The buttons are pinned to the bottom, above the phone's own bar.
+  assert.match(menu, /<p data-menu-built className="text-center text-\[13px\] leading-snug text-muted">\{H\.built\}<\/p>/)
+  assert.match(menu, /<div data-menu-foot className="mt-auto grid gap-3 px-4 pt-8 pb-\[calc\(1rem\+env\(safe-area-inset-bottom\)\)\]">/)
+})
+
+test('SW1: the open menu covers the screen under the header, holds the page still and keeps focus inside', async () => {
+  const { trapStep, MD, MENU_EVENT } = await import('./phone.ts')
+  assert.equal(MD, 768)
+  const menu = code('./site-menu.tsx')
+  assert.match(menu, /<div id=\{ID\} ref=\{panel\} data-site-menu data-open=\{open\} style=\{\{ top \}\}\s*className="sw-fade md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-panel text-text">/)
+  assert.ok(menu.includes("header.getBoundingClientRect().bottom"), 'under the header, wherever the page is scrolled to')
+  // The page behind: no scroll, no focus, no tap.
+  assert.ok(menu.includes("root.style.overflow = 'hidden'") && menu.includes('root.style.overflow = overflow'))
+  assert.ok(menu.includes("behind.forEach((el) => el.setAttribute('inert', ''))") && menu.includes("behind.forEach((el) => el.removeAttribute('inert'))"))
+  // Focus goes in, Esc closes and gives the button focus back, a widened window closes it.
+  assert.ok(menu.includes('panel.current?.querySelector<HTMLElement>(STOPS)?.focus()'))
+  assert.ok(menu.includes("if (e.key === 'Escape') { e.preventDefault(); close(true); return }"))
+  assert.ok(menu.includes('if (refocus) button.current?.focus()'))
+  assert.ok(menu.includes('window.matchMedia(`(min-width: ${MD}px)`)') && menu.includes('if (wide.matches) close(false)'))
+  assert.ok(menu.includes(`window.dispatchEvent(new CustomEvent(MENU_EVENT, { detail: true }))`) && MENU_EVENT === 'pd:menu')
+  // Tab: seven stops signed out (the close button, four rows, two buttons). Round from the last to the first and back.
+  assert.equal(trapStep(7, 6, false), 0)
+  assert.equal(trapStep(7, 0, true), 6)
+  for (const at of [0, 1, 5]) assert.equal(trapStep(7, at, false), null, 'the browser\'s own next stop is inside')
+  for (const at of [1, 3, 6]) assert.equal(trapStep(7, at, true), null)
+  assert.equal(trapStep(7, -1, false), 0, 'focus that got out comes back in')
+  assert.equal(trapStep(7, -1, true), 6)
+  assert.equal(trapStep(0, -1, false), null)
+  // A 150 ms fade both ways, none for less motion; hidden, it is out of the page for taps, focus and screen readers.
+  const css = read('./globals.css')
+  assert.match(css, /\.sw-fade \{ opacity: 0; visibility: hidden; transition: opacity 150ms linear, visibility 0s linear 150ms; \}/)
+  assert.match(css, /\.sw-fade\[data-open="true"\] \{ opacity: 1; visibility: visible; transition: opacity 150ms linear; \}/)
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.sw-fade, \.sw-fade\[data-open="true"\] \{ transition: none; \} \}/)
+})
+
+test('SW1: the three price cards are one row you swipe on a phone: Players, Coaches, Clubs, opening on Coaches', async () => {
+  const { OPEN_ON, centreLeft, nearestCard } = await import('./phone.ts')
+  assert.deepEqual(copy.prices.cards.map((c: { id: string }) => c.id), ['players', 'coaches', 'clubs'])
+  assert.equal(copy.prices.cards[OPEN_ON].id, 'coaches')
+  assert.equal(copy.prices.swipe, 'Swipe for players, coaches and clubs.')
+  const cards = code('./launch-prices.tsx')
+  assert.match(cards, /<p data-price-swipe className="md:hidden [^"]*">\{P\.swipe\}<\/p>\s*<ul ref=\{row\} data-price-row className="sw-swipe relative mt-4 md:mt-10 md:grid md:gap-6 md:grid-cols-3">/)
+  assert.match(read('./launch-page.tsx'), /<PriceCards \/>/)
+  // CSS scroll-snap and nothing else: below md only, 77% of the screen (280 to 340 px), 12 px between, each card to
+  // the middle, the row's own bar hidden.
+  const css = read('./globals.css')
+  const phone = css.slice(css.indexOf('@media (width < 48rem) {\n  .sw-swipe'))
+  assert.ok(phone.startsWith('@media (width < 48rem)'), 'below md only')
+  for (const rule of ['--sw-card: clamp(280px, 77vw, 340px);', 'display: flex; gap: 12px;', 'overflow-x: auto;', 'scroll-snap-type: x mandatory;', 'scrollbar-width: none;',
+    '.sw-swipe::-webkit-scrollbar { display: none; }', '.sw-swipe > li { flex: 0 0 var(--sw-card); scroll-snap-align: center; }']) assert.ok(phone.includes(rule), rule)
+  assert.ok(!/from ['"](?!react|\.\/)/.test(cards), 'no library')
+  // Opening on Coaches: the row's own scrollLeft, set before the page is drawn; never scrollIntoView (it moves the page).
+  assert.ok(cards.includes('<script dangerouslySetInnerHTML={{ __html: OPEN }} />'))
+  assert.ok(cards.includes('r.scrollLeft=c.offsetLeft-(r.clientWidth-c.offsetWidth)/2') && !cards.includes('scrollIntoView'))
+  // The maths, at 390 wide: cards of 300 with 12 between, 45 px either side of the first and the last.
+  const at390 = [{ left: 45, width: 300 }, { left: 357, width: 300 }, { left: 669, width: 300 }]
+  assert.deepEqual(at390.map((c) => centreLeft(c.left, c.width, 390)), [0, 312, 624])
+  assert.deepEqual([0, 100, 157, 312, 500, 624].map((x) => nearestCard(at390, x, 390)), [0, 0, 1, 1, 2, 2])
+})
+
+test('SW1: three dots under the row, worked from the scroll position: buttons with names, 44 px, the current one marked', () => {
+  const cards = code('./launch-prices.tsx')
+  assert.equal(copy.prices.show, 'Show the {name} price')
+  assert.deepEqual(copy.prices.cards.map((c: { name: string }) => withName(copy.prices.show, c.name)), ['Show the Players price', 'Show the Coaches price', 'Show the Clubs price'])
+  assert.match(cards, /<button key=\{c\.id\} type="button" data-price-dot=\{c\.id\} aria-label=\{withName\(P\.show, c\.name\)\} aria-current=\{i === at \? 'true' : undefined\} onClick=\{\(\) => show\(i\)\}\s*className="inline-flex h-11 w-11 items-center justify-center /)
+  // The current one a short copper bar, the others grey (copper-light and light grey on the dark panel).
+  assert.match(cards, /<span aria-hidden="true" className=\{i === at \? 'block h-2 w-5 bg-lp-kicker' : 'block h-2 w-2 bg-lp-muted'\} \/>/)
+  assert.match(cards, /<div data-price-dots className="md:hidden /)
+  // From a scroll listener, never from touch events; a dot scrolls the row itself, at once for less motion.
+  assert.ok(cards.includes("r.addEventListener('scroll', onScroll, { passive: true })") && cards.includes('setAt(nearestCard('))
+  assert.ok(!/touch(start|move|end)|pointer(down|move|up)/i.test(cards))
+  assert.ok(cards.includes("r.scrollTo({ left: centreLeft(c.offsetLeft, c.offsetWidth, r.clientWidth), behavior: calm ? 'auto' : 'smooth' })"))
+  assert.ok(cards.includes("window.matchMedia('(prefers-reduced-motion: reduce)').matches"))
+})
+
+test('SW1: the coaches\' card: the later price struck through before the founding one at every width, said in words, its after-100 line beside it', () => {
+  const cards = code('./launch-prices.tsx')
+  const coach = copy.prices.cards[1]
+  assert.deepEqual([coach.later, coach.big, coach.laterSaid, coach.small], ['€29', '€10 a month', '€29 a month after the first 100 coaches.', 'After the first 100: €29 a month or €290 a year.'])
+  // The strike is drawn at every width (no md: or max-md: on its being there), hidden from a screen reader, which is
+  // read the hidden line instead: a strike alone is no cue.
+  assert.match(cards, /\{c\.later && <s aria-hidden="true" data-price-later className=\{`[^`]*`\}>\{c\.later\}<\/s>\}\s*<span className="whitespace-nowrap">\{c\.big\}<\/span>\s*\{c\.laterSaid && <span data-price-later-said className="sr-only">\{c\.laterSaid\}<\/span>\}/)
+  // The later price is never shown as a past one: the card's own after-100 line is drawn wherever the strike is.
+  assert.match(cards, /\{c\.small && <p data-price-small className=\{`mt-3 text-sm leading-relaxed text-lp-muted /)
+  assert.ok(!('was' in coach) && !/\bwas\b/i.test(JSON.stringify(coach)), 'no word says it was the price')
+  // On a phone it is the navy card with the copper button; from md up it is white, as it was. Players and Clubs white.
+  assert.ok(cards.includes("const navy = c.id === 'coaches'"))
+  assert.ok(cards.includes("${navy ? 'max-md:border-navy max-md:bg-navy max-md:text-paper' : ''}"))
+  assert.ok(cards.includes("${navy ? 'max-md:text-copper-light' : ''}") && cards.includes("${navy ? 'max-md:text-navy-muted' : ''}"))
+  assert.match(cards, /\{c\.button && c\.href && <div className="mt-auto pt-6"><a href=\{c\.href\} data-price-signup className=\{BTN_PRIMARY\}>\{c\.button\}<\/a><\/div>\}/)
+  assert.equal(coach.href, '/coach/join', 'where it went before')
+  // Players: a Sign up free of its own on a phone only (the shared secondary button), to the sign-up card with
+  // "I'm a player" picked. Clubs has none.
+  assert.match(cards, /<div className="mt-auto pt-6 md:hidden"><a href=\{c\.phoneHref\} data-price-player onClick=\{\(\) => pick\('player'\)\} className=\{BTN_SECONDARY\}>\{c\.phoneButton\}<\/a><\/div>/)
+  assert.ok(cards.includes('window.dispatchEvent(new CustomEvent(ROLE_EVENT, { detail: role }))'))
+  const card = read('./launch-signup.tsx')
+  assert.ok(card.includes("if (r === 'player' || r === 'coach') setRole(r)") && card.includes('window.addEventListener(ROLE_EVENT, onRole)'))
+  const clubs = copy.prices.cards[2]
+  assert.ok(!('button' in clubs) && !('phoneButton' in clubs))
+})
+
+test('SW1: Coaches get, under the dots on a phone: the label, the bold line, six lines with a tick each', () => {
+  assert.deepEqual(copy.prices.get, {
+    label: 'Coaches get',
+    bold: "Every feature that's live, from the day you sign up.",
+    lines: ['Your players, in one place', 'Tracker', 'Tagger', 'Analyser', 'Tactics Board', 'Balance'],
+  })
+  const page = code('./launch-page.tsx')
+  const at = page.indexOf('<div data-coaches-get className="md:hidden mt-6">')
+  assert.ok(at > page.indexOf('<PriceCards />'), 'a phone only, under the cards and their dots')
+  const block = page.slice(at, page.indexOf('</section>', at))
+  assert.match(block, /<h3 className=\{`\$\{kicker\} text-lp-kicker`\}>\{GET\.label\}<\/h3>\s*<p className="mt-2 text-lg font-bold leading-snug">\{GET\.bold\}<\/p>/)
+  // One line each, 44 px or more, a hairline between, a copper tick (SVG, hidden from a screen reader) before each.
+  assert.match(block, /<ul className="mt-3 divide-y divide-edge border-y border-edge">\s*\{GET\.lines\.map\(\(l\) => \(\s*<li key=\{l\} className="flex min-h-11 items-center gap-3 py-2 text-base">\s*<svg aria-hidden="true" [^>]*className="shrink-0 text-lp-kicker">/)
+  // The after-100 line: on the coaches' card (LP2's own), on a phone too, so it is on the same screen as the struck
+  // price. One of the two, not both: it is not said again under the list.
+  assert.equal(JSON.stringify(copy.prices).match(/After the first 100/g)?.length, 1)
+  assert.ok(!block.includes('small') && !block.includes('after'))
+})
+
+test('SW1: the sticky Sign up free: a phone only, the launch page only, and when it hides', async () => {
+  const { stickyShown, isField } = await import('./phone.ts')
+  assert.deepEqual(copy.sticky, { _about: copy.sticky._about, button: 'Sign up free', line: 'Coaches: 28 days free, no card' })
+  const bar = code('./launch-sticky.tsx')
+  // White (the dark panel in dark), fixed to the bottom, a hairline on top and a soft shadow; the shared primary
+  // button, 52 px and full width inside 16 px; one centred 13 px line; the phone's own bar in its bottom padding.
+  assert.match(bar, /<div data-sticky-signup data-open=\{show\}\s*className="sw-fade md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-edge bg-lp-band text-lp-text px-4 pt-3 pb-\[calc\(0\.75rem\+env\(safe-area-inset-bottom\)\)\] shadow-\[/)
+  assert.match(bar, /<a href=\{href\} data-sticky-button className=\{`\$\{BTN_PRIMARY\} \$\{BTN_TALL\}`\}>\{S\.button\}<\/a>\s*<p className="mt-1\.5 text-center text-\[13px\] leading-snug text-lp-muted">\{S\.line\}<\/p>/)
+  // It goes where the header's Sign up free goes; it is on the launch page (/ and /preview/launch) and no other.
+  const page = read('./launch-page.tsx')
+  assert.match(page, /<StickySignUp href=\{SIGN_UP\} \/>\s*<\/div>\s*\)\s*\}\s*$/, 'inside the page, after the footer')
+  assert.match(page, /<SiteHeader signupHref=\{SIGN_UP\} /)
+  for (const f of ['./site-parts.tsx', './role-page.tsx', './home-page.tsx', './tools/page.tsx']) assert.ok(!read(f).includes('StickySignUp'), f)
+  // Shown only when all four say so.
+  const free = { signedIn: false, cardInView: false, menuOpen: false, fieldFocused: false }
+  assert.equal(stickyShown(free), true)
+  for (const k of Object.keys(free)) assert.equal(stickyShown({ ...free, [k]: true }), false, `hidden: ${k}`)
+  // Signed in, or still finding out: hidden. A sign-up card on screen, either of the two: hidden.
+  assert.ok(bar.includes("if (who.phase === 'in') return null") && bar.includes("signedIn: who.phase !== 'out'"))
+  assert.ok(bar.includes("document.querySelectorAll('[data-signup-card]').forEach((c) => io.observe(c))") && bar.includes('new IntersectionObserver('))
+  assert.match(read('./launch-signup.tsx'), /<section id=\{id\} data-signup-card=\{id\} /)
+  assert.ok(bar.includes('useState(true)'), 'drawn hidden until the page has looked')
+  // The menu open, or a box you type in with focus (the keyboard is up).
+  assert.ok(bar.includes('window.addEventListener(MENU_EVENT, onMenu)') && bar.includes("document.addEventListener('focusin', onIn)"))
+  for (const [tag, type] of [['INPUT', 'email'], ['INPUT', 'text'], ['INPUT', null], ['TEXTAREA', null], ['SELECT', null]] as const) assert.equal(isField(tag, type), true, `${tag} ${type}`)
+  for (const [tag, type] of [['INPUT', 'checkbox'], ['INPUT', 'radio'], ['INPUT', 'submit'], ['BUTTON', 'button'], ['A', null], ['DIV', null]] as const) assert.equal(isField(tag, type), false, `${tag} ${type}`)
+  assert.equal(isField('DIV', null, true), true, 'an editable box')
+  // The page's bottom padding: a strip as tall as the bar, after the footer and in its navy, so the bar never covers
+  // the footer's last line.
+  assert.match(bar, /<div aria-hidden="true" data-sticky-space className="md:hidden bg-navy h-\[calc\(6\.5rem\+env\(safe-area-inset-bottom\)\)\]" \/>/)
+})
+
+test('SW1: the new colour pairs read AA, light and dark: 4.5:1 for words, 3:1 for big words and icons', () => {
+  const css = read('./globals.css')
+  const dark = css.slice(css.indexOf('@media (prefers-color-scheme: dark) {'), css.indexOf('/* The research pages'))
+  const lp = (k: string) => { const m = new RegExp(`--color-lp-${k}: (#[0-9a-f]{6})`).exec(dark); assert.ok(m, k); return m![1] }
+  const tools = (k: string) => { const m = new RegExp(`--color-${k}: +(#[0-9a-f]{6})`).exec(dark); assert.ok(m, k); return m![1] }
+  const pairs: [string, string, string, number][] = [
+    // The menu: its words, its small line and the chevron on white, and on the dark panel.
+    ['menu words', hex('text'), hex('panel'), 4.5], ['menu small line', hex('muted'), hex('panel'), 4.5],
+    ['menu words, dark', tools('text'), tools('panel'), 4.5], ['menu small line, dark', tools('muted'), tools('panel'), 4.5],
+    // The menu button on the navy header.
+    ['menu button', hex('paper'), hex('navy'), 3],
+    // The navy card: its name, its words, its small line and the struck price.
+    ['navy card name', hex('copper-light'), hex('navy'), 4.5], ['navy card words', hex('paper'), hex('navy'), 4.5], ['navy card small', hex('navy-muted'), hex('navy'), 4.5],
+    // The white cards: the struck price (big words) and the small line; the dots and the tick (icons).
+    ['struck price', hex('lp-muted'), hex('lp-band'), 3], ['grey dot', hex('lp-muted'), hex('lp-band'), 3], ['copper dot and tick', hex('lp-kicker'), hex('lp-band'), 3],
+    ['the swipe line', hex('lp-muted'), hex('lp-band'), 4.5], ['Coaches get label', hex('lp-kicker'), hex('lp-band'), 4.5], ['sticky line', hex('lp-muted'), hex('lp-band'), 4.5],
+    // The same on the dark panel.
+    ['grey dot, dark', lp('muted'), lp('band'), 3], ['copper dot and tick, dark', lp('kicker'), lp('band'), 3], ['struck price, dark', lp('muted'), lp('band'), 3],
+    ['the swipe line, dark', lp('muted'), lp('band'), 4.5], ['Coaches get label, dark', lp('kicker'), lp('band'), 4.5], ['words, dark', lp('text'), lp('band'), 4.5],
+    // The copper button's words, on the bar and in the menu.
+    ['copper button', hex('paper'), hex('copper'), 4.5],
+  ]
+  for (const [what, fg, bg, need] of pairs) assert.ok(ratio(fg, bg) >= need, `${what}: ${fg} on ${bg} is ${ratio(fg, bg).toFixed(2)}, under ${need}`)
+})
+
+test('SW1: every new word is in the copy files, with no em dashes and no spaced hyphens', () => {
+  const words = JSON.stringify({ header: { ...header, _about: '' }, prices: { ...copy.prices, _phone: '' }, sticky: { ...copy.sticky, _about: '' } })
+  assert.ok(!/[–—]/.test(words) && !/ - /.test(words))
+  // The site shows the euro sign, as LP2's copy does.
+  assert.ok(!/EUR/.test(words) && words.includes('€29') && words.includes('€10 a month'))
+  // The components draw the copy's words and hold none: each new one is read from the copy.
+  for (const [f, uses] of [['./site-menu.tsx', ['H.menu', 'H.close', 'H.signup', 'H.login', 'H.built', 'r.label']], ['./launch-prices.tsx', ['P.swipe', 'P.show', 'c.later', 'c.laterSaid', 'c.phoneButton']],
+    ['./launch-sticky.tsx', ['S.button', 'S.line']], ['./launch-page.tsx', ['GET.label', 'GET.bold', 'GET.lines']]] as const) {
+    for (const u of uses) assert.ok(code(f).includes(u), `${f}: ${u}`)
+  }
 })

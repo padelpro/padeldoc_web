@@ -1,9 +1,10 @@
 import copy from './_copy/launch.json'
 import { headlineOf } from './launch'
 import ComingSoon from './launch-soon'
+import PriceCards from './launch-prices'
 import SignUpCard from './launch-signup'
+import StickySignUp from './launch-sticky'
 import { Footer, SiteHeader } from './site-parts'
-import { BTN_PRIMARY } from './ui'
 
 // The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov
 // 2026, option C: strong colour, sharp lines, a big photo with the sign-up card on it). Its main goal is sign-up.
@@ -11,13 +12,17 @@ import { BTN_PRIMARY } from './ui'
 // the sign-up card); During the match (white); Afterwards (navy); Analyser (white); For coaches (copper); Coming soon
 // (black, three cards, LP2); Prices (white, three cards, LP2); Ready when you are (navy, the same card); the footer.
 // Every word is in _copy/launch.json.
+// A phone (SW1, Kevin 4 Dec 2026): the header's menu button and full-screen menu (site-menu.tsx), the price cards as one
+// row you swipe with what coaches get under it, and a sticky Sign up free at the bottom of the screen.
 //
 // Light and dark: [data-launch] on the page; on a device set to dark the white bands go to the dark panel with light
 // words (globals.css --lp-*); the photo, the navy, copper and black bands and the white card stay as they are.
 const S = copy.sections
 type Shot = { src: string; width: number; height: number; alt: string; phone?: boolean; watch?: boolean }
 type Band = 'white' | 'navy' | 'copper'
-type Price = { id: string; name: string; big: string; line?: string; small?: string; button?: string; href?: string }
+const GET = copy.prices.get
+// Where Sign up free goes on this page, from the header, the phone's menu and the sticky bar: the hero's sign-up card.
+const SIGN_UP = '#sign-up'
 
 // Each band's colours: its ground and words, the small caps line over the heading, the rule under it, the frames.
 const BAND: Record<Band, { ground: string; kicker: string; rule: string; frame: string; line: string }> = {
@@ -110,7 +115,7 @@ export default function LaunchPage() {
   const H = copy.hero
   return (
     <div data-launch className="min-h-screen flex flex-col bg-lp-band text-lp-text">
-      <SiteHeader signupHref="#sign-up" coaches="#for-coaches" />
+      <SiteHeader signupHref={SIGN_UP} coaches="#for-coaches" prices="#prices" />
       {/* The credit (LP2, Kevin 1 Dec 2026): a slim quiet strip under the header, this page only. Small print on navy
           (navy-muted, 9.0:1, the same in dark: the navy never changes), one line on a desktop, balanced when it wraps. */}
       <p data-credit className="bg-navy text-navy-muted">
@@ -161,23 +166,32 @@ export default function LaunchPage() {
       </section>
 
       {/* Prices (LP2, Kevin 1 Dec 2026): white (the dark panel in dark), three square cards with 2 px lines, side by side
-          from md, stacked on a phone. Every word and price is copy, none worked out here; no VAT line. The coaches' card
-          has the one button, to the coaches' sign-up. */}
+          from md. Every word and price is copy, none worked out here; no VAT line. The coaches' card has the button to
+          the coaches' sign-up. A phone (SW1, Kevin 4 Dec 2026): one row you swipe with three dots under it
+          (launch-prices.tsx), then what coaches get, one line each. id="prices": the phone menu's Prices row lands
+          here, clear of the header (scroll-mt). */}
       <section id="prices" data-band="prices" aria-labelledby="prices-title" className="bg-lp-band text-lp-text py-16 sm:py-24 scroll-mt-16">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <h2 id="prices-title" className={h2Text}>{copy.prices.title}</h2>
           <span aria-hidden="true" className={`${rule} bg-copper`} />
-          <ul className="mt-10 grid gap-4 sm:gap-6 md:grid-cols-3">
-            {(copy.prices.cards as Price[]).map((c) => (
-              <li key={c.id} data-price={c.id} className="flex flex-col border-2 border-lp-line p-5 sm:p-6">
-                <h3 className={`${kicker} text-lp-kicker`}>{c.name}</h3>
-                <p className="mt-3 text-[32px] sm:text-4xl font-bold tracking-tight leading-tight">{c.big}</p>
-                {c.line && <p className="mt-3 text-base leading-relaxed">{c.line}</p>}
-                {c.small && <p className="mt-3 text-sm leading-relaxed text-lp-muted">{c.small}</p>}
-                {c.button && c.href && <div className="mt-auto pt-6"><a href={c.href} data-price-signup className={BTN_PRIMARY}>{c.button}</a></div>}
-              </li>
-            ))}
-          </ul>
+          <PriceCards />
+          {/* Coaches get (a phone only): the small caps line, the bold line, then a tick and a line each, 44 px or more,
+              a hairline between. The "After the first 100" line is the coaches' card's own (kept there, so it is always
+              on the same screen as the struck price), not said twice here. */}
+          <div data-coaches-get className="md:hidden mt-6">
+            <h3 className={`${kicker} text-lp-kicker`}>{GET.label}</h3>
+            <p className="mt-2 text-lg font-bold leading-snug">{GET.bold}</p>
+            <ul className="mt-3 divide-y divide-edge border-y border-edge">
+              {GET.lines.map((l) => (
+                <li key={l} className="flex min-h-11 items-center gap-3 py-2 text-base">
+                  <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" className="shrink-0 text-lp-kicker">
+                    <path d="M4 10.5l4 4 8-9" />
+                  </svg>
+                  {l}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -208,6 +222,9 @@ export default function LaunchPage() {
       {/* The one footer every page has (SP1, site-parts.tsx): the free tools on the left, the rest on the right; on a
           phone each group its own rows. No gap above it: the closing band is navy too. */}
       <Footer top="" />
+      {/* A phone (SW1): the sticky Sign up free, to the same card as the header's, and the page's bottom padding for
+          it (launch-sticky.tsx). */}
+      <StickySignUp href={SIGN_UP} />
     </div>
   )
 }

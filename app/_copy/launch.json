@@ -92,11 +92,16 @@
   },
   "prices": {
     "title": "Prices",
+    "_phone": "SW1 (Kevin 4 Dec 2026). On a phone the three cards are one row you swipe: \"swipe\" is the line over it, \"show\" a dot's name. \"later\" is the coaches' later price, struck through before the founding price at every width, and \"laterSaid\" says it in words for a screen reader. \"phoneButton\" and \"phoneHref\": the players' button, on a phone only. \"get\": the list under the dots, on a phone only.",
+    "swipe": "Swipe for players, coaches and clubs.",
+    "show": "Show the {name} price",
     "cards": [
-      { "id": "players", "name": "Players", "big": "Free", "line": "Free with your coach. Free for every player at launch." },
+      { "id": "players", "name": "Players", "big": "Free", "line": "Free with your coach. Free for every player at launch.", "phoneButton": "Sign up free", "phoneHref": "#sign-up" },
       {
         "id": "coaches",
         "name": "Coaches",
+        "later": "€29",
+        "laterSaid": "€29 a month after the first 100 coaches.",
         "big": "€10 a month",
         "line": "Founding price for the first 100 coaches, kept while you stay subscribed. 28 days free first, no card.",
         "small": "After the first 100: €29 a month or €290 a year.",
@@ -104,7 +109,17 @@
         "href": "/coach/join"
       },
       { "id": "clubs", "name": "Clubs", "big": "Coming soon", "line": "Leagues, courts and your members in one place." }
-    ]
+    ],
+    "get": {
+      "label": "Coaches get",
+      "bold": "Every feature that's live, from the day you sign up.",
+      "lines": ["Your players, in one place", "Tracker", "Tagger", "Analyser", "Tactics Board", "Balance"]
+    }
+  },
+  "sticky": {
+    "_about": "SW1 (Kevin 4 Dec 2026): the bar fixed to the bottom of a phone's screen on the launch page. It goes where the header's Sign up free goes.",
+    "button": "Sign up free",
+    "line": "Coaches: 28 days free, no card"
   },
   "closing": {
     "title": "Ready when you are.",

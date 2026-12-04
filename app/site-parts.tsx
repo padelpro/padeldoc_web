@@ -1,5 +1,7 @@
 import { HeaderAccount } from './signed-in-header'
-import { IS_DEMO, LAUNCH_HOME, researchHref } from './site'
+import { SiteMenu } from './site-menu'
+import { menuRows, pricesHref } from './phone'
+import { IS_DEMO, LAUNCH_HOME, MAIN_SITE, researchHref } from './site'
 import researchCopy from './_copy/research.json'
 import H from './_copy/header.json'
 import launchCopy from './_copy/launch.json'
@@ -12,13 +14,17 @@ export const coachesHref = (launchHome: boolean): string => (launchHome ? '/#for
 
 // The top bar on every page (LP1, Kevin 30 Nov 2026; before it the band-coloured bar with the icon, and the home page's
 // big one): navy, full width, a copper rule under it. THE PADEL DOC with PADEL in copper, then Tools, For coaches and
-// Research, then Log in (outlined) and Sign up free (copper). A phone: the wordmark and Log in only (the links are in
-// every page's footer and the launch page itself). Square, 64 px tall, every link and button at least 44 px.
+// Research, then Log in (outlined) and Sign up free (copper). Square, 64 px tall, every link and button at least 44 px.
+// A phone (SW1, Kevin 4 Dec 2026; before it the wordmark and Log in): the wordmark and one menu button, which opens
+// the full-screen menu (site-menu.tsx): Tools, For coaches, Prices and Research, then Sign up free and Log in. The
+// header's height, colours and copper rule are the same at every width.
 // back: the signed-in visitor's button label on the research pages ("Back to the app").
 // signupHref: where Sign up free goes: the sign-up page, or the launch page's own card (#sign-up). coaches: the launch
-// page points For coaches at its own band.
-export function SiteHeader({ back, signupHref = '/signin#new', coaches = coachesHref(LAUNCH_HOME) }: { back?: string; signupHref?: string; coaches?: string }) {
+// page points For coaches at its own band. prices (the menu's row): the launch page's own band, or the home page's.
+export function SiteHeader({ back, signupHref = '/signin#new', coaches = coachesHref(LAUNCH_HOME), prices = pricesHref(LAUNCH_HOME, IS_DEMO, MAIN_SITE) }:
+  { back?: string; signupHref?: string; coaches?: string; prices?: string }) {
   const link = 'hidden md:inline-flex items-center justify-center min-h-11 min-w-11 text-[15px] font-semibold text-paper/90 hover:text-paper hover:underline underline-offset-4'
+  const rows = menuRows({ tools: H.tools, coaches: H.coaches, prices: H.prices, research: research.label }, { coaches, prices, research: research.href })
   return (
     <header data-site-header className="bg-navy text-paper border-b-4 border-copper">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center gap-4 lg:gap-7">
@@ -32,6 +38,8 @@ export function SiteHeader({ back, signupHref = '/signin#new', coaches = coaches
         </nav>
         {/* Log in and Sign up free, or the signed-in visitor's one button (signed-in-header.tsx). */}
         <HeaderAccount back={back} signupHref={signupHref} />
+        {/* A phone: the menu button, and the menu it opens. */}
+        <SiteMenu rows={rows} signupHref={signupHref} back={back} />
       </div>
     </header>
   )
