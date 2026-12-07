@@ -21,8 +21,10 @@ export const coachesHref = (launchHome: boolean): string => (launchHome ? '/#for
 // back: the signed-in visitor's button label on the research pages ("Back to the app").
 // signupHref: where Sign up free goes: the sign-up page, or the launch page's own card (#sign-up). coaches: the launch
 // page points For coaches at its own band. prices (the menu's row): the launch page's own band, or the home page's.
-export function SiteHeader({ back, signupHref = '/signin#new', coaches = coachesHref(LAUNCH_HOME), prices = pricesHref(LAUNCH_HOME, IS_DEMO, MAIN_SITE) }:
-  { back?: string; signupHref?: string; coaches?: string; prices?: string }) {
+// signOut (the home page only; TW8, Kevin 6 Dec 2026): a signed-in visitor gets a plain Sign out after their one button
+// (in the phone's menu, under it). No other page asks for it.
+export function SiteHeader({ back, signupHref = '/signin#new', coaches = coachesHref(LAUNCH_HOME), prices = pricesHref(LAUNCH_HOME, IS_DEMO, MAIN_SITE), signOut = false }:
+  { back?: string; signupHref?: string; coaches?: string; prices?: string; signOut?: boolean }) {
   const link = 'hidden md:inline-flex items-center justify-center min-h-11 min-w-11 text-[15px] font-semibold text-paper/90 hover:text-paper hover:underline underline-offset-4'
   const rows = menuRows({ tools: H.tools, coaches: H.coaches, prices: H.prices, research: research.label }, { coaches, prices, research: research.href })
   return (
@@ -37,9 +39,9 @@ export function SiteHeader({ back, signupHref = '/signin#new', coaches = coaches
           <a href={research.href} className={link}>{research.label}</a>
         </nav>
         {/* Log in and Sign up free, or the signed-in visitor's one button (signed-in-header.tsx). */}
-        <HeaderAccount back={back} signupHref={signupHref} />
+        <HeaderAccount back={back} signupHref={signupHref} signOut={signOut} />
         {/* A phone: the menu button, and the menu it opens. */}
-        <SiteMenu rows={rows} signupHref={signupHref} back={back} />
+        <SiteMenu rows={rows} signupHref={signupHref} back={back} signOut={signOut} />
       </div>
     </header>
   )

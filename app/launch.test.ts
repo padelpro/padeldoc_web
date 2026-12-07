@@ -23,6 +23,21 @@ test('the headline is one number to change, and the page is built with LP1\'s, t
   assert.equal(headlineOf({}), '')
 })
 
+// TW8 (Kevin 6 Dec 2026): watch tracking is in beta on selected watches; the page says so beside the scoring line.
+test('the Beta line: a small tag and Kevin\'s exact words under the scoring line, no link, no watch named', () => {
+  const during = copy.sections.find((s: { id: string }) => s.id === 'during')
+  assert.deepEqual(during.beta, { tag: 'Beta', line: 'Watch tracking. In beta on selected watches.' })
+  assert.deepEqual(copy.sections.filter((s: { beta?: unknown }) => s.beta).map((s: { id: string }) => s.id), ['during'], 'once on the page')
+  const page = read('./launch-page.tsx')
+  const at = page.indexOf('{beta && ('), line = page.indexOf('{s.line}</p>')
+  assert.ok(line > 0 && at > line && at < page.indexOf('{photo.photo'), 'straight under the band\'s own line')
+  const block = page.slice(at, page.indexOf(')}', at))
+  assert.ok(block.includes('<p data-beta') && block.includes('<span data-beta-tag') && block.includes('{beta.tag}') && block.includes('{beta.line}'))
+  assert.equal(/<a\b|<Link\b|href=|<button\b|onClick/.test(block), false, 'words only: no link, nothing to press')
+  // No watch maker or model named anywhere on the page's words.
+  assert.equal(/amazfit|zepp|garmin|apple watch|wear ?os|galaxy|pixel watch|fitbit|suunto|coros|polar\b/i.test(JSON.stringify(copy)), false)
+})
+
 // LP1: the page as Kevin's brief has it, every word pinned (the old role buttons and two rows went with the old look).
 test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.deepEqual(copy.hero, {
@@ -184,7 +199,7 @@ test('the sign-up card is the real form: padel-coach-src\'s SignUpForm, its 18 t
   assert.match(page, /<SignUpCard id="sign-up-again" \/>/)
   // SW1: the header, the phone's menu and the sticky bar all go to the one card.
   assert.match(page, /\nconst SIGN_UP = '#sign-up'\n/)
-  assert.match(page, /<SiteHeader signupHref=\{SIGN_UP\} coaches="#for-coaches" prices="#prices" \/>/)
+  assert.match(page, /<SiteHeader signupHref=\{SIGN_UP\} coaches="#for-coaches" prices="#prices" signOut \/>/)
 })
 
 test('LAUNCH_HOME is on (LH1): / is the launch page; /preview/launch stays noindex, never in the sitemap', () => {
@@ -219,7 +234,7 @@ test('the shared header, footer and buttons: navy with a copper rule, square but
   assert.match(parts, /<header data-site-header className="bg-navy text-paper border-b-4 border-copper">/)
   assert.match(parts, /<span className="text-copper">\{H\.brand\[1\]\}<\/span>/)
   assert.match(parts, /const link = 'hidden md:inline-flex/, 'Tools, For coaches and Research from md up')
-  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>/)
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} signOut=\{signOut\} \/>/)
   // SP1: one footer on every page, the launch footer's navy look.
   assert.match(parts, /<footer data-site-footer className=\{`\$\{top\} bg-navy text-navy-muted border-t border-paper\/15`\}>/)
   const account = read('./signed-in-header.tsx')
@@ -447,7 +462,7 @@ test('SW1: the header on a phone is the wordmark and one 44 px menu button, name
   const parts = read('./site-parts.tsx')
   assert.match(parts, /<header data-site-header className="bg-navy text-paper border-b-4 border-copper">/)
   assert.match(parts, /<div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center gap-4 lg:gap-7">/)
-  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>\s*\{\/\*[^*]*\*\/\}\s*<SiteMenu rows=\{rows\} signupHref=\{signupHref\} back=\{back\} \/>/)
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} signOut=\{signOut\} \/>\s*\{\/\*[^*]*\*\/\}\s*<SiteMenu rows=\{rows\} signupHref=\{signupHref\} back=\{back\} signOut=\{signOut\} \/>/)
 })
 
 test('SW1: the menu\'s four rows go where the desktop header\'s links go; Prices to the Prices band', async () => {
@@ -487,9 +502,9 @@ test('SW1: the menu\'s buttons, signed out and signed in', () => {
   // Signed in: their name and their one button, as the desktop header's (the same words, the same place), and no
   // Sign up free or Log in.
   assert.match(menu, /const home = who\.phase === 'in' \? HOME\[who\.role\] : null/)
-  assert.match(menu, /\{home \? \(\s*<>\s*\{who\.phase === 'in' && who\.name && <p data-menu-name [^>]*>\{who\.name\}<\/p>\}\s*<a href=\{home\.href\} data-menu-home className=\{`\$\{BTN_PRIMARY\} \$\{BTN_TALL\}`\}>\{back \|\| home\.label\}<\/a>\s*<\/>\s*\) : who\.phase === 'out' \? \(/)
+  assert.match(menu, /\{home \? \(\s*<>\s*\{who\.phase === 'in' && who\.name && <p data-menu-name [^>]*>\{who\.name\}<\/p>\}\s*<a href=\{home\.href\} data-menu-home className=\{`\$\{BTN_PRIMARY\} \$\{BTN_TALL\}`\}>\{back \|\| home\.label\}<\/a>\s*\{signOut && <button type="button" data-menu-signout disabled=\{leaving\.busy\} onClick=\{leaving\.out\} className=\{`\$\{BTN_SECONDARY\} \$\{BTN_TALL\} disabled:opacity-60`\}>\{H\.signout\}<\/button>\}\s*<\/>\s*\) : who\.phase === 'out' \? \(/)
   assert.match(read('./signed-in-header.tsx'), /<a href=\{home\.href\} className=\{`[^`]*\$\{BTN_PRIMARY\}`\}>\{back \|\| home\.label\}<\/a>/)
-  assert.match(menu, /import \{ useWho \} from '\.\/signed-in-header'/)
+  assert.match(menu, /import \{ useWho, useSignOut \} from '\.\/signed-in-header'/)
   assert.match(read('./signed-in-header.tsx'), /export function useWho\(\): Who \{/)
   // Last, one small centred line, whoever it is. The buttons are pinned to the bottom, above the phone's own bar.
   assert.match(menu, /<p data-menu-built className="text-center text-\[13px\] leading-snug text-muted">\{H\.built\}<\/p>/)

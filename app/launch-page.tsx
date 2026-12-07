@@ -85,6 +85,8 @@ function Photo({ name, alt, frame }: { name: PhotoName; alt: string; frame: stri
 function Feature({ s, band, flip = false }: { s: (typeof S)[number]; band: Band; flip?: boolean }) {
   const b = BAND[band]
   const photo = (s as { photo?: PhotoName; photoAlt?: string })
+  // A feature still in beta (TW8, Kevin 6 Dec 2026): a small square tag and one plain line under the band's own line.
+  const beta = (s as { beta?: { tag: string; line: string } }).beta
   const shots = s.shots as Shot[]
   const pics = shots.length > 1
     ? <div className="flex items-start justify-center gap-4 sm:gap-8">{shots.map((x) => <Picture key={x.src} shot={x} frame={b.frame} />)}</div>
@@ -97,6 +99,12 @@ function Feature({ s, band, flip = false }: { s: (typeof S)[number]; band: Band;
           <h2 id={`${s.id}-title`} className={h2}>{s.title}</h2>
           <span aria-hidden="true" className={`${rule} ${b.rule}`} />
           <p className={`mt-6 max-w-md text-lg leading-relaxed ${b.line}`}>{s.line}</p>
+          {beta && (
+            <p data-beta className={`mt-4 flex max-w-md items-center gap-2.5 text-[14px] leading-5 sm:text-base sm:leading-snug ${b.line}`}>
+              <span data-beta-tag className={`shrink-0 border-2 ${b.frame} px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] leading-none`}>{beta.tag}</span>
+              <span>{beta.line}</span>
+            </p>
+          )}
           {photo.photo && photo.photoAlt && <Photo name={photo.photo} alt={photo.photoAlt} frame={b.frame} />}
         </div>
         <div className={flip ? 'md:order-1' : ''}>{pics}</div>
@@ -115,7 +123,7 @@ export default function LaunchPage() {
   const H = copy.hero
   return (
     <div data-launch className="min-h-screen flex flex-col bg-lp-band text-lp-text">
-      <SiteHeader signupHref={SIGN_UP} coaches="#for-coaches" prices="#prices" />
+      <SiteHeader signupHref={SIGN_UP} coaches="#for-coaches" prices="#prices" signOut />
       {/* The credit (LP2, Kevin 1 Dec 2026): a slim quiet strip under the header, this page only. Small print on navy
           (navy-muted, 9.0:1, the same in dark: the navy never changes), one line on a desktop, balanced when it wraps. */}
       <p data-credit className="bg-navy text-navy-muted">
