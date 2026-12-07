@@ -199,7 +199,7 @@ test('the sign-up card is the real form: padel-coach-src\'s SignUpForm, its 18 t
   assert.match(page, /<SignUpCard id="sign-up-again" \/>/)
   // SW1: the header, the phone's menu and the sticky bar all go to the one card.
   assert.match(page, /\nconst SIGN_UP = '#sign-up'\n/)
-  assert.match(page, /<SiteHeader signupHref=\{SIGN_UP\} coaches="#for-coaches" prices="#prices" \/>/)
+  assert.match(page, /<SiteHeader signupHref=\{SIGN_UP\} coaches="#for-coaches" prices="#prices" signOut \/>/)
 })
 
 test('LAUNCH_HOME is on (LH1): / is the launch page; /preview/launch stays noindex, never in the sitemap', () => {
@@ -234,7 +234,7 @@ test('the shared header, footer and buttons: navy with a copper rule, square but
   assert.match(parts, /<header data-site-header className="bg-navy text-paper border-b-4 border-copper">/)
   assert.match(parts, /<span className="text-copper">\{H\.brand\[1\]\}<\/span>/)
   assert.match(parts, /const link = 'hidden md:inline-flex/, 'Tools, For coaches and Research from md up')
-  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>/)
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} signOut=\{signOut\} \/>/)
   // SP1: one footer on every page, the launch footer's navy look.
   assert.match(parts, /<footer data-site-footer className=\{`\$\{top\} bg-navy text-navy-muted border-t border-paper\/15`\}>/)
   const account = read('./signed-in-header.tsx')
@@ -462,7 +462,7 @@ test('SW1: the header on a phone is the wordmark and one 44 px menu button, name
   const parts = read('./site-parts.tsx')
   assert.match(parts, /<header data-site-header className="bg-navy text-paper border-b-4 border-copper">/)
   assert.match(parts, /<div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center gap-4 lg:gap-7">/)
-  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>\s*\{\/\*[^*]*\*\/\}\s*<SiteMenu rows=\{rows\} signupHref=\{signupHref\} back=\{back\} \/>/)
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} signOut=\{signOut\} \/>\s*\{\/\*[^*]*\*\/\}\s*<SiteMenu rows=\{rows\} signupHref=\{signupHref\} back=\{back\} signOut=\{signOut\} \/>/)
 })
 
 test('SW1: the menu\'s four rows go where the desktop header\'s links go; Prices to the Prices band', async () => {
@@ -502,9 +502,9 @@ test('SW1: the menu\'s buttons, signed out and signed in', () => {
   // Signed in: their name and their one button, as the desktop header's (the same words, the same place), and no
   // Sign up free or Log in.
   assert.match(menu, /const home = who\.phase === 'in' \? HOME\[who\.role\] : null/)
-  assert.match(menu, /\{home \? \(\s*<>\s*\{who\.phase === 'in' && who\.name && <p data-menu-name [^>]*>\{who\.name\}<\/p>\}\s*<a href=\{home\.href\} data-menu-home className=\{`\$\{BTN_PRIMARY\} \$\{BTN_TALL\}`\}>\{back \|\| home\.label\}<\/a>\s*<\/>\s*\) : who\.phase === 'out' \? \(/)
+  assert.match(menu, /\{home \? \(\s*<>\s*\{who\.phase === 'in' && who\.name && <p data-menu-name [^>]*>\{who\.name\}<\/p>\}\s*<a href=\{home\.href\} data-menu-home className=\{`\$\{BTN_PRIMARY\} \$\{BTN_TALL\}`\}>\{back \|\| home\.label\}<\/a>\s*\{signOut && <button type="button" data-menu-signout disabled=\{leaving\.busy\} onClick=\{leaving\.out\} className=\{`\$\{BTN_SECONDARY\} \$\{BTN_TALL\} disabled:opacity-60`\}>\{H\.signout\}<\/button>\}\s*<\/>\s*\) : who\.phase === 'out' \? \(/)
   assert.match(read('./signed-in-header.tsx'), /<a href=\{home\.href\} className=\{`[^`]*\$\{BTN_PRIMARY\}`\}>\{back \|\| home\.label\}<\/a>/)
-  assert.match(menu, /import \{ useWho \} from '\.\/signed-in-header'/)
+  assert.match(menu, /import \{ useWho, useSignOut \} from '\.\/signed-in-header'/)
   assert.match(read('./signed-in-header.tsx'), /export function useWho\(\): Who \{/)
   // Last, one small centred line, whoever it is. The buttons are pinned to the bottom, above the phone's own bar.
   assert.match(menu, /<p data-menu-built className="text-center text-\[13px\] leading-snug text-muted">\{H\.built\}<\/p>/)

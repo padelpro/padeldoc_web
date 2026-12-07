@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useWho } from './signed-in-header'
+import { useWho, useSignOut } from './signed-in-header'
 import { HOME } from './signed-in'
 import { MD, MENU_EVENT, trapStep, type MenuRow } from './phone'
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TALL } from './ui'
@@ -36,8 +36,10 @@ const Chevron = () => (
   </svg>
 )
 
-export function SiteMenu({ rows, signupHref = '/signin#new', back }: { rows: MenuRow[]; signupHref?: string; back?: string }) {
+// signOut (the home page only; TW8, Kevin 6 Dec 2026): Sign out under the signed-in visitor's one button.
+export function SiteMenu({ rows, signupHref = '/signin#new', back, signOut = false }: { rows: MenuRow[]; signupHref?: string; back?: string; signOut?: boolean }) {
   const who = useWho()
+  const leaving = useSignOut()
   const [open, setOpen] = useState(false)
   const [top, setTop] = useState(68)   // the header's foot: 64 px and its 4 px copper rule; measured on every open
   const button = useRef<HTMLButtonElement>(null)
@@ -113,6 +115,7 @@ export function SiteMenu({ rows, signupHref = '/signin#new', back }: { rows: Men
             <>
               {who.phase === 'in' && who.name && <p data-menu-name className="text-center text-[15px] font-semibold">{who.name}</p>}
               <a href={home.href} data-menu-home className={`${BTN_PRIMARY} ${BTN_TALL}`}>{back || home.label}</a>
+              {signOut && <button type="button" data-menu-signout disabled={leaving.busy} onClick={leaving.out} className={`${BTN_SECONDARY} ${BTN_TALL} disabled:opacity-60`}>{H.signout}</button>}
             </>
           ) : who.phase === 'out' ? (
             <>

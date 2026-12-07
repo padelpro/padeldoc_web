@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { storedKey, roleOf, firstName, HOME, type Role } from './signed-in'
+import { signOutAndGoHome } from './sign-out'
 import { WORKER } from './worker-url'
 import { BTN_PRIMARY, BTN_ON_NAVY } from './ui'
 import H from './_copy/header.json'
@@ -53,6 +54,28 @@ export function useWho(): Who {
   return who
 }
 
+// Sign out, from the home page (TW8, Kevin 6 Dec 2026): the same sign-out as the tools' menu (sign-out.ts), then the
+// signed-out home page. Once pressed it cannot be pressed again; storage is clear at once, so even a closed tab is out.
+export function useSignOut(): { busy: boolean; out: () => void } {
+  const [busy, setBusy] = useState(false)
+  const out = () => {
+    if (busy) return
+    setBusy(true)
+    void signOutAndGoHome(window.localStorage, WORKER, (url, init) => fetch(url, init), (href) => window.location.assign(href))
+  }
+  return { busy, out }
+}
+// In the top bar: plain words on the navy, underlined on hover as the bar's own links, 44 px each way.
+function SignOutLink() {
+  const { busy, out } = useSignOut()
+  return (
+    <button type="button" data-header-signout disabled={busy} onClick={out}
+      className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 text-[15px] font-semibold text-paper/90 hover:text-paper hover:underline underline-offset-4 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper">
+      {H.signout}
+    </button>
+  )
+}
+
 // The top bar's right side (LP1, Kevin 30 Nov 2026: the new look on navy): Log in, outlined in white, and Sign up free,
 // copper. Signed in: the visitor's first name and their one button (the home page's
 // "Signed in as" line went, Kevin 2 Nov 2026).
@@ -60,7 +83,8 @@ export function useWho(): Who {
 // signupHref: the sign-up page, or the launch page's own card.
 // SW1 (Kevin 4 Dec 2026): from md up only, exactly as it was (md:contents: its buttons sit in the header's own row). On
 // a phone the header is the wordmark and the menu button, and all of this is in the menu (site-menu.tsx).
-export function HeaderAccount({ back, signupHref = '/signin#new' }: { back?: string; signupHref?: string }) {
+// signOut (the home page only; TW8, Kevin 6 Dec 2026): a plain Sign out after the signed-in visitor's one button.
+export function HeaderAccount({ back, signupHref = '/signin#new', signOut = false }: { back?: string; signupHref?: string; signOut?: boolean }) {
   const who = useWho()
   if (who.phase === 'checking') return <span className="ml-auto" />
   if (who.phase === 'in') {
@@ -69,6 +93,7 @@ export function HeaderAccount({ back, signupHref = '/signin#new' }: { back?: str
       <span data-header-account className="hidden md:contents">
         {who.name && <span className="ml-auto hidden sm:inline text-[15px] font-semibold">{who.name}</span>}
         <a href={home.href} className={`${who.name ? 'ml-auto sm:ml-0 ' : 'ml-auto '}${BTN_PRIMARY}`}>{back || home.label}</a>
+        {signOut && <SignOutLink />}
       </span>
     )
   }

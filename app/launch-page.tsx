@@ -123,7 +123,7 @@ export default function LaunchPage() {
   const H = copy.hero
   return (
     <div data-launch className="min-h-screen flex flex-col bg-lp-band text-lp-text">
-      <SiteHeader signupHref={SIGN_UP} coaches="#for-coaches" prices="#prices" />
+      <SiteHeader signupHref={SIGN_UP} coaches="#for-coaches" prices="#prices" signOut />
       {/* The credit (LP2, Kevin 1 Dec 2026): a slim quiet strip under the header, this page only. Small print on navy
           (navy-muted, 9.0:1, the same in dark: the navy never changes), one line on a desktop, balanced when it wraps. */}
       <p data-credit className="bg-navy text-navy-muted">

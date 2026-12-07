@@ -60,7 +60,7 @@ export default function HomePage() {
   const latest = latestPost(loadPosts())
   return (
     <>
-      <SiteHeader />
+      <SiteHeader signOut />
       <div className="min-h-screen">
         <div className="mx-auto max-w-6xl px-6">
           <section className="pt-12 pb-4 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-12">

@@ -251,7 +251,7 @@ test('links in: the top bar and the footer; on the demo, thepadeldoc.com\'s page
   // md up to everyone, signed in or not; the footer's as before.
   assert.equal((parts.match(/href=\{research\.href\}( className=\{link\})?>\{research\.label\}<\/a>/g) || []).length, 2)   // the top bar and the footer
   assert.match(parts, /<a href=\{research\.href\} className=\{link\}>\{research\.label\}<\/a>/)                        // the top bar
-  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} \/>/)
+  assert.match(parts, /<HeaderAccount back=\{back\} signupHref=\{signupHref\} signOut=\{signOut\} \/>/)   // TW8 I: and whether it shows Sign out
   const page = readFileSync(join(root, 'app', 'research', 'page.tsx'), 'utf8')
   const one = readFileSync(join(root, 'app', 'research', '[slug]', 'page.tsx'), 'utf8')
   assert.match(page, /if \(IS_DEMO\) redirect\(`\$\{MAIN_SITE\}\/research`\)/)
