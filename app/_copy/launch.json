@@ -34,6 +34,7 @@
       "kicker": "During the match",
       "title": "Score it on your phone or your watch.",
       "line": "Track points, track winners and errors, or just play free and track your effort.",
+      "beta": { "tag": "Beta", "line": "Watch tracking. In beta on selected watches." },
       "shots": [
         { "src": "/images/launch/tracker-phone.webp", "width": 780, "height": 1688, "phone": true, "alt": "The Match Tracker on a phone: the live score and the points played so far" },
         { "src": "/images/launch/watch.webp", "width": 480, "height": 480, "watch": true, "alt": "The Padel Doc's watch app showing the live score" }

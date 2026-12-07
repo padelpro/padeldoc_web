@@ -23,6 +23,21 @@ test('the headline is one number to change, and the page is built with LP1\'s, t
   assert.equal(headlineOf({}), '')
 })
 
+// TW8 (Kevin 6 Dec 2026): watch tracking is in beta on selected watches; the page says so beside the scoring line.
+test('the Beta line: a small tag and Kevin\'s exact words under the scoring line, no link, no watch named', () => {
+  const during = copy.sections.find((s: { id: string }) => s.id === 'during')
+  assert.deepEqual(during.beta, { tag: 'Beta', line: 'Watch tracking. In beta on selected watches.' })
+  assert.deepEqual(copy.sections.filter((s: { beta?: unknown }) => s.beta).map((s: { id: string }) => s.id), ['during'], 'once on the page')
+  const page = read('./launch-page.tsx')
+  const at = page.indexOf('{beta && ('), line = page.indexOf('{s.line}</p>')
+  assert.ok(line > 0 && at > line && at < page.indexOf('{photo.photo'), 'straight under the band\'s own line')
+  const block = page.slice(at, page.indexOf(')}', at))
+  assert.ok(block.includes('<p data-beta') && block.includes('<span data-beta-tag') && block.includes('{beta.tag}') && block.includes('{beta.line}'))
+  assert.equal(/<a\b|<Link\b|href=|<button\b|onClick/.test(block), false, 'words only: no link, nothing to press')
+  // No watch maker or model named anywhere on the page's words.
+  assert.equal(/amazfit|zepp|garmin|apple watch|wear ?os|galaxy|pixel watch|fitbit|suunto|coros|polar\b/i.test(JSON.stringify(copy)), false)
+})
+
 // LP1: the page as Kevin's brief has it, every word pinned (the old role buttons and two rows went with the old look).
 test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.deepEqual(copy.hero, {
