@@ -21,7 +21,7 @@
 // the page fetches it, a copy is kept, and from then on it is answered from that copy, so 3D opens with no network after
 // its first use. Its name carries a hash of its contents, so a kept copy is never stale; one is kept, and a newer file
 // replaces it.
-const VERSION = "dc8aaf82de5d";
+const VERSION = "d89db1f0f2e4";
 const ON = true;
 const PREFIX = "pd-tactics-";
 const CACHE = PREFIX + VERSION;
