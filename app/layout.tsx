@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import Script from 'next/script'
 import './globals.css'
+// The press and the menus (MO1b, Kevin 11 Dec 2026): padel-coach-src's motion rules, put here by its release.
+import './_tools/site-motion.css'
 import { IS_DEMO, PLAUSIBLE_DOMAIN } from './site'
 import { DemoRibbon } from './_demo/ribbon'
 

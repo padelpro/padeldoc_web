@@ -193,12 +193,15 @@ html[data-theme="dark"]:has([data-research]) body { color-scheme: dark; }
 .r-car-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* The website on a phone (SW1, Kevin 4 Dec 2026).
-   .sw-fade: the full-screen menu (site-menu.tsx) and the sticky Sign up free (launch-sticky.tsx) come and go with a
-   150 ms fade; hidden, they take no tap, no focus and no place in a screen reader's page (visibility). No fade for
-   anyone who asked for less motion. */
+   .sw-fade: the sticky Sign up free (launch-sticky.tsx) comes and goes with a 150 ms fade; hidden, it takes no tap, no
+   focus and no place in a screen reader's page (visibility). No fade for anyone who asked for less motion.
+   .sw-menu: the full-screen menu (site-menu.tsx), hidden the same way. Since MO1b (Kevin 11 Dec 2026) it opens as the
+   tools' menus do, growing from its button (data-pop="tr", app/_tools/site-motion.css), and shuts at once. */
 .sw-fade { opacity: 0; visibility: hidden; transition: opacity 150ms linear, visibility 0s linear 150ms; }
 .sw-fade[data-open="true"] { opacity: 1; visibility: visible; transition: opacity 150ms linear; }
 @media (prefers-reduced-motion: reduce) { .sw-fade, .sw-fade[data-open="true"] { transition: none; } }
+.sw-menu { visibility: hidden; }
+.sw-menu[data-open="true"] { visibility: visible; }
 /* .sw-swipe: the launch page's price cards below md (launch-prices.tsx): one row you swipe, CSS scroll-snap and no
    library. The row is the window's full width (its margins undo the page's edges); each card is 77% of the screen (280 to 340 px)
    and snaps to the middle, with 12 px between, so the next card always peeks in. The space before the first card and

@@ -15,7 +15,9 @@ import H from './_copy/header.json'
 // or the signed-in visitor's name and one button (as the desktop header's), then one small line.
 // Open: the page behind neither scrolls nor takes focus (inert), focus is in the menu and Tab stays there, Esc and the
 // button (now Close menu) shut it and give the button focus back; a row shuts it too; so does a window widened past md.
-// A 150 ms fade (globals.css .sw-fade), none for anyone who asked for less motion.
+// It opens as the tools' menus do (MO1b, Kevin 11 Dec 2026; app/_tools/site-motion.css): it grows from the button's
+// corner, top right, scale .85 to 1 with a fade, 200 ms on the one curve, and shuts at once (globals.css .sw-menu).
+// None of it for anyone who asked for less motion. Its rows and buttons have the tools' press.
 // rows: phone.ts menuRows. signupHref and back: as HeaderAccount's.
 const ID = 'site-menu'
 const STOPS = 'a[href], button:not([disabled])'
@@ -96,14 +98,14 @@ export function SiteMenu({ rows, signupHref = '/signin#new', back, signOut = fal
         className="md:hidden ml-auto -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center text-paper hover:bg-paper/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper">
         {open ? <Cross /> : <Bars />}
       </button>
-      <div id={ID} ref={panel} data-site-menu data-open={open} style={{ top }}
-        className="sw-fade md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-panel text-text">
+      <div id={ID} ref={panel} data-site-menu data-open={open} data-pop={open ? 'tr' : undefined} style={{ top }}
+        className="sw-menu md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-panel text-text">
         <nav aria-label={H.menu}>
           <ul>
             {rows.map((r) => (
               <li key={r.id} className="border-b border-edge">
                 <a href={r.href} data-menu-row={r.id} onClick={() => close(false)}
-                  className="flex min-h-16 items-center justify-between gap-4 px-5 text-xl font-semibold hover:bg-ink/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current">
+                  className="pd-press flex min-h-16 items-center justify-between gap-4 px-5 text-xl font-semibold hover:bg-ink/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current">
                   {r.label}<Chevron />
                 </a>
               </li>
