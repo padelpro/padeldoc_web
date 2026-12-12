@@ -39,6 +39,12 @@ export function trapStep(count: number, at: number, back: boolean): number | nul
   return null
 }
 
+// A click while the menu is open: does it shut the menu (DP1b, Kevin 12 Dec 2026: a press outside a menu closes it, as
+// Cancel would)? On the menu button: no, the button shuts it itself. Outside the menu (the header beside the button):
+// yes. Inside it (it covers the rest of the screen): only on its blank space, not on a row, a button or its words.
+export type MenuClick = { inPanel: boolean; onButton: boolean; onControl: boolean }
+export const clickShutsMenu = (c: MenuClick): boolean => !c.onButton && (!c.inPanel || !c.onControl)
+
 // Something you type in has focus (the keyboard is up): a text box, not a tick box or a button.
 const NOT_TYPED = ['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'file', 'color', 'image', 'hidden']
 export function isField(tag: unknown, type?: unknown, editable = false): boolean {
