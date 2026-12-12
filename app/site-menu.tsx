@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useWho, useSignOut } from './signed-in-header'
 import { HOME } from './signed-in'
-import { MD, MENU_EVENT, trapStep, type MenuRow } from './phone'
+import { MD, MENU_EVENT, trapStep, clickShutsMenu, type MenuRow } from './phone'
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TALL } from './ui'
 import H from './_copy/header.json'
 
@@ -15,6 +15,9 @@ import H from './_copy/header.json'
 // or the signed-in visitor's name and one button (as the desktop header's), then one small line.
 // Open: the page behind neither scrolls nor takes focus (inert), focus is in the menu and Tab stays there, Esc and the
 // button (now Close menu) shut it and give the button focus back; a row shuts it too; so does a window widened past md.
+// DP1b (Kevin 12 Dec 2026): so does a click or tap outside it: on the header beside the button, or on the menu's own
+// blank space (it covers the rest of the screen), never on a row, a button or its words (phone.ts clickShutsMenu). A
+// click, not the press, so a finger that starts a scroll on the blank space does not shut it.
 // It opens as the tools' menus do (MO1b, Kevin 11 Dec 2026; app/_tools/site-motion.css): it grows from the button's
 // corner, top right, scale .85 to 1 with a fade, 200 ms on the one curve, and shuts at once (globals.css .sw-menu).
 // None of it for anyone who asked for less motion. Its rows and buttons have the tools' press.
@@ -79,6 +82,13 @@ export function SiteMenu({ rows, signupHref = '/signin#new', back, signOut = fal
       if (next != null) { e.preventDefault(); stops[next].focus() }
     }
     document.addEventListener('keydown', onKey)
+    const onClick = (e: MouseEvent) => {
+      const t = e.target instanceof Element ? e.target : null
+      if (!t || !panel.current) return
+      const inPanel = panel.current.contains(t)
+      if (clickShutsMenu({ inPanel, onButton: !!button.current?.contains(t), onControl: inPanel && !!t.closest('a, button, p') })) close(true)
+    }
+    document.addEventListener('click', onClick, true)
     const wide = window.matchMedia(`(min-width: ${MD}px)`)
     const onWide = () => { if (wide.matches) close(false) }
     wide.addEventListener('change', onWide)
@@ -87,6 +97,7 @@ export function SiteMenu({ rows, signupHref = '/signin#new', back, signOut = fal
       behind.forEach((el) => el.removeAttribute('inert'))
       window.dispatchEvent(new CustomEvent(MENU_EVENT, { detail: false }))
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('click', onClick, true)
       wide.removeEventListener('change', onWide)
     }
   }, [open, close])

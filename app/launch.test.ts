@@ -543,6 +543,20 @@ test('SW1: the open menu covers the screen under the header, holds the page stil
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.sw-fade, \.sw-fade\[data-open="true"\] \{ transition: none; \} \}/)
 })
 
+// DP1b (Kevin 12 Dec 2026): a click or tap outside the phone menu shuts it, as its button does.
+test('DP1b: a click outside the open phone menu shuts it; a row, a button and its words do not', async () => {
+  const { clickShutsMenu } = await import('./phone.ts')
+  assert.equal(clickShutsMenu({ inPanel: false, onButton: false, onControl: false }), true, 'the header beside the button')
+  assert.equal(clickShutsMenu({ inPanel: false, onButton: true, onControl: false }), false, 'the button shuts it itself')
+  assert.equal(clickShutsMenu({ inPanel: true, onButton: false, onControl: false }), true, 'the menu\'s blank space')
+  assert.equal(clickShutsMenu({ inPanel: true, onButton: false, onControl: true }), false, 'a row, a button or its words')
+  const menu = code('./site-menu.tsx')
+  assert.ok(menu.includes("if (clickShutsMenu({ inPanel, onButton: !!button.current?.contains(t), onControl: inPanel && !!t.closest('a, button, p') })) close(true)"))
+  // The click, not the press (a scroll that starts on the blank space must not shut it), heard before the page's own.
+  assert.ok(menu.includes("document.addEventListener('click', onClick, true)") && menu.includes("document.removeEventListener('click', onClick, true)"))
+  assert.ok(!menu.includes("addEventListener('pointerdown'"))
+})
+
 // MO1b (Kevin 11 Dec 2026): the press and the menus from padel-coach-src's motion rules, on every page; never the rise.
 test('MO1b: every page has the tools\' press and menus, from padel-coach-src (app/_tools/site-motion.css)', async () => {
   const layout = code('./layout.tsx')
