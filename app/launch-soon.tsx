@@ -18,8 +18,9 @@ type Phase = 'idle' | 'open' | 'sending' | 'done' | 'bad' | 'failed'
 // LP2 (Kevin 1 Dec 2026): one card per name on the black band, square, a 2 px white border. Its button is filled copper,
 // white words (4.56:1); once the Worker has taken the email it says "✓ We'll email you" (a tick and words, never colour
 // alone) with "Check your email to confirm." under it. The state is this visit's only: nothing is kept on the device.
-// Each look's classes: 'dark' the black band's cards (LP2); 'light' Perform's sand band (WS2, Kevin 13 Dec 2026): an
-// outlined black Tell me as Kevin's canvas has it, the band's own words and lines, light and dark.
+// Each look's classes: 'dark' the black band's cards (LP2; no band is black since WS2, kept for a dark band);
+// 'light' Perform's sand band and Coming soon's white one (WS2, Kevin 13 Dec 2026): an outlined black Tell me as
+// Kevin's canvas has it, the band's own words and lines, light and dark.
 type Tone = 'dark' | 'light'
 const TONE: Record<Tone, { button: string; done: string; small: string; label: string; input: string; alert: string }> = {
   dark: {
@@ -42,10 +43,10 @@ const TONE: Record<Tone, { button: string; done: string; small: string; label: s
 
 function SoonCard({ id, name, line }: { id: SoonTopic; name: string; line: string }) {
   return (
-    <li data-soon-card={id} className="flex flex-col border-2 border-paper p-5 sm:p-6">
+    <li data-soon-card={id} className="flex flex-col border-2 border-lp-line p-5 sm:p-6">
       <h3 className="text-2xl font-bold tracking-tight">{name}</h3>
-      <p className="mt-2 text-base leading-relaxed text-paper">{line}</p>
-      <div className="mt-auto pt-5"><TellMe id={id} name={name} /></div>
+      <p className="mt-2 text-base leading-relaxed text-lp-muted">{line}</p>
+      <div className="mt-auto pt-5"><TellMe id={id} name={name} tone="light" /></div>
     </li>
   )
 }

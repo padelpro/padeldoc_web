@@ -286,9 +286,10 @@ export default function LaunchPage() {
         </div>
       </section>
 
-      {/* Coming soon (LP2): black, the heading and its cards (launch-soon.tsx), side by side from md, stacked on a phone.
-          WS2: Academy and Community; Training moved to Perform. */}
-      <section data-band="soon" aria-labelledby="soon-title" className="bg-ink text-paper py-16 sm:py-24">
+      {/* Coming soon (LP2): the heading and its cards (launch-soon.tsx), side by side from md, stacked on a phone.
+          WS2: Academy and Community; Training moved to Perform. White, as Kevin's board (Kevin 13 Dec 2026; was black):
+          the white bands' words and lines, the dark panel on a device set to dark. */}
+      <section data-band="soon" aria-labelledby="soon-title" className="bg-lp-band text-lp-text py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <h2 id="soon-title" className={h2Text}>{copy.soon.label}</h2>
           <span aria-hidden="true" className={`${rule} bg-copper`} />

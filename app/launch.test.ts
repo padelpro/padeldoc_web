@@ -788,7 +788,9 @@ test('WS2: headings in lines, the order of the bands, the pillars\' links, and t
   assert.match(src, /<span key=\{l\} className=\{i > 0 \? 'block whitespace-nowrap' : 'block'\}>/)
   // Perform's Tell me is Coming soon's own (the same list), in the light look.
   assert.match(src, /<TellMe id=\{P\.tell\.id as 'training'\} name=\{P\.tell\.name\} tone="light" \/>/)
-  assert.match(read('./launch-soon.tsx'), /<TellMe id=\{id\} name=\{name\} \/>/)
+  // Coming soon's band is white since Kevin's pick (13 Dec 2026), so its cards take the light look too.
+  assert.match(read('./launch-soon.tsx'), /<TellMe id=\{id\} name=\{name\} tone="light" \/>/)
+  assert.match(read('./launch-page.tsx'), /<section data-band="soon" aria-labelledby="soon-title" className="bg-lp-band text-lp-text py-16 sm:py-24">/)
   // For players: to the hero's card, I'm a player picked (the price card's event).
   assert.match(read('./launch-player.tsx'), /window\.dispatchEvent\(new CustomEvent\(ROLE_EVENT, \{ detail: 'player' \}\)\)/)
   assert.match(read('./launch-signup.tsx'), /window\.addEventListener\(ROLE_EVENT, onRole\)/)
