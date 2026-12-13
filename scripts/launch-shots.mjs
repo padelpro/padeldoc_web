@@ -9,6 +9,8 @@
 // - The video for the Tagger and the Analyser is made here with ffmpeg (on the PATH) from the AI-made photo in
 //   padel-coach-src (Claude outputs/landing/landing-hero.jpg, two players, no real people): 12 s, 1280x720 H.264, a slow
 //   zoom so it plays as a video. It lives in a temp folder and is deleted at the end, so nothing big is committed.
+//   Since WS2 (Kevin 13 Dec 2026) the Tagger's clip is its own, from TAGGER_PHOTO (the full court from behind the back
+//   glass), and the Tagger's browser reaches only this computer: anything else is stopped and listed.
 // - The watch is drawn by padel-watch's own scripts/shots.mjs (Node, no watch needed). Its test match is between
 //   "Kevin & Dean" and "Aoife & Ben", so a copy of that script is run from the temp folder with the names swapped for
 //   made-up ones (Sam & Alex v Maya & Leo) and stopped after the view we use. No padel-watch file is changed.
@@ -42,6 +44,9 @@ const sibling = (name, ...inside) => [join(ROOT, "..", name, ...inside), join(RO
   || join(ROOT, "..", name, ...inside);
 // The photo is untracked in padel-coach-src, so a worktree of it doesn't have it: the main checkout's copy then.
 const PHOTO = process.env.LAUNCH_PHOTO || sibling("padel-coach-src", "Claude outputs", "landing", "landing-hero.jpg");
+// The Tagger's own photo (WS2, Kevin 13 Dec 2026): made-up players, the full court from behind the back glass, already cut
+// to 16:9 (1600x900). Its clip zooms only a little, from the middle, so the whole court stays in the frame.
+const TAGGER_PHOTO = process.env.TAGGER_PHOTO || sibling("padel-coach-src", "Claude outputs", "ws2", "tagger-court-1600.jpg");
 const WATCH = process.env.PADEL_WATCH || sibling("padel-watch");
 // The made-up players, the same in every picture.
 const NAMES = { A1: "Sam", A2: "Alex", B1: "Maya", B2: "Leo" };
@@ -139,14 +144,16 @@ function toWebp(png, webp, width) {
 const dims = (file) => execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", file]).toString().trim().replace(",", "x");
 
 // --- the video: 12 s from the photo, a 16:9 crop round the players and a slow zoom in ---------------------------------
-function makeVideo(dir) {
-  if (!existsSync(PHOTO)) throw new Error(`no photo at ${PHOTO} (set LAUNCH_PHOTO)`);
-  const out = join(dir, "landing-clip.mp4");
-  const [w, h] = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", PHOTO]).toString().trim().split(",").map(Number);
+function makeVideo(dir, photo = PHOTO, name = "landing-clip.mp4", court = false) {
+  if (!existsSync(photo)) throw new Error(`no photo at ${photo} (set ${court ? "TAGGER_PHOTO" : "LAUNCH_PHOTO"})`);
+  const out = join(dir, name);
+  const [w, h] = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", photo]).toString().trim().split(",").map(Number);
   const cw = Math.min(w, Math.round((h * 16) / 9 / 2) * 2), ch = Math.min(h, Math.round((cw * 9) / 16 / 2) * 2);
   const cx = Math.max(0, Math.min(w - cw, Math.round(w * 0.06)));   // the players stand in the left half of the photo
-  ffmpeg(["-loop", "1", "-i", PHOTO, "-vf",
-    `crop=${cw}:${ch}:${cx}:0,scale=2560:1440,zoompan=z='1+0.1*on/300':x='(iw-iw/zoom)*0.35':y='(ih-ih/zoom)*0.5':d=1:s=1280x720:fps=25,format=yuv420p`,
+  // the court photo: 3% in over the 12 s, from the middle; the landing photo: 10%, towards the players on the left
+  const zoom = court ? "z='1+0.03*on/300':x='(iw-iw/zoom)*0.5'" : "z='1+0.1*on/300':x='(iw-iw/zoom)*0.35'";
+  ffmpeg(["-loop", "1", "-i", photo, "-vf",
+    `crop=${cw}:${ch}:${cx}:0,scale=2560:1440,zoompan=${zoom}:y='(ih-ih/zoom)*0.5':d=1:s=1280x720:fps=25,format=yuv420p`,
     "-frames:v", "300", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-movflags", "+faststart", out]);
   return out;
 }
@@ -195,8 +202,12 @@ const TAGS = [[0.5, "Sam", "Winner", "Volley", "Forehand", 0.3, 0.62], [1.7, "Ma
 async function tagger(page, clip) {
   await chooseFile(page, () => button(page, "New match: Upload").click(), clip);
   await page.waitForTimeout(2000);
-  await page.getByRole("button", { name: /^Setup/ }).first().click();
-  await page.waitForTimeout(300);
+  // Since TF1 (4 Dec 2026) a loaded video opens in focus mode, its menus hidden and Match setup a button of its own;
+  // before that, Match setup was in the Setup menu.
+  if (!(await visible(button(page, "Match setup")))) {
+    await page.getByRole("button", { name: /^Setup/ }).first().click();
+    await page.waitForTimeout(300);
+  }
   await page.getByText("Match setup", { exact: true }).first().click();
   await page.waitForTimeout(400);
   await fillSetup(page);
@@ -244,6 +255,8 @@ async function tagger(page, clip) {
     if (p) p.scrollBy(0, -34);
   });
   await page.evaluate(() => window.scrollTo(0, 0));
+  // the menus back, as the first picture had them (the match's name, the file, Setup and Share)
+  if (await visible(button(page, "Show menus"))) await tap(page, "Show menus", 400);
   // the video fills its box (no black bars at the sides)
   await button(page, "Fill").click().catch(() => {});
   await page.waitForTimeout(600);
@@ -297,14 +310,15 @@ try {
     made.push("watch");
   }
   if (["tracker-phone", "tagger", "analyser"].some(want)) {
-    const clip = want("tagger") || want("analyser") ? makeVideo(work) : null;
+    const clip = want("analyser") ? makeVideo(work) : null;
+    const courtClip = want("tagger") ? makeVideo(work, TAGGER_PHOTO, "court-clip.mp4", true) : null;
     const { chromium } = loadPlaywright();
     await new Promise((r, j) => { server.once("error", j); server.listen(PORT, "127.0.0.1", r); });
     browser = await chromium.launch();
     const SHOTS = [
       { name: "tracker-phone", path: "/tracker", viewport: { width: 390, height: 844 }, scale: 2, mobile: true, before: tracker,
         store: { pc_tour_seen_tracker: "true" } },
-      { name: "tagger", path: "/tagger", viewport: { width: 1280, height: 860 }, scale: 2, width: 1600, before: tagger,
+      { name: "tagger", path: "/tagger", viewport: { width: 1280, height: 860 }, scale: 2, width: 1600, before: tagger, court: true, local: true,
         store: { pc_tour_seen_vtag: "true", pc_vtag_betanotice: "true", pc_vtag_defaultpanel: JSON.stringify({ preRoll: 1, postRoll: 1, minGap: 1,
           buttons: [{ type: "Volley", outcome: "winner", key: "q" }, { type: "Smash", outcome: "winner", key: "w" }, { type: "Bandeja", outcome: "winner", key: "e" },
             { type: "Víbora", outcome: "winner", key: "r" }, { type: "Volley", outcome: "unforced", key: "a" }, { type: "Groundstroke", outcome: "unforced", key: "s" }] }) } },
@@ -316,12 +330,17 @@ try {
       try {
         await context.addInitScript((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, { pc_theme: JSON.stringify("light"), ...s.store });
         await context.route(/^https?:\/\/([^/]*\.)?(workers\.dev|thepadeldoc\.com)(\/|$)/, (route) => route.abort());
+        // local: only this computer (WS2). Every other request is stopped and listed, so the report can say what was asked.
+        const away = [];
+        if (s.local) await context.route((u) => !/^(https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/|data:|blob:)/.test(u.href), (route) => { away.push(route.request().url()); return route.abort(); });
         const page = await context.newPage();
         page.on("pageerror", (e) => console.warn(`  ${s.name}: page error: ${e.message}`));
+        page.on("console", (m) => { if (m.type() === "error") console.warn(`  ${s.name}: console error: ${m.text()}`); });
         await page.goto(SITE + s.path, { waitUntil: "domcontentloaded" });
         await page.addStyleTag({ content: HIDE });
         await settle(page);
-        await s.before(page, clip);
+        await s.before(page, s.court ? courtClip : clip);
+        if (s.local) console.log(`  ${s.name}: ${away.length} request(s) beyond this computer, all stopped${away.length ? ":\n    " + [...new Set(away)].join("\n    ") : ""}`);
         const png = join(work, `${s.name}.png`);
         await page.screenshot({ path: png, animations: "disabled" });
         toWebp(png, join(OUT, `${s.name}.webp`), s.width);
