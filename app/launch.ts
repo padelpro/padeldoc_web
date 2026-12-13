@@ -8,6 +8,19 @@ export function headlineOf(copy: { headline?: unknown; headlines?: unknown }): s
   return all[n - 1] || all[0] || ''
 }
 
+// A headline or heading in lines (WS2, Kevin 13 Dec 2026): a \n in the words is a break kept at every width.
+export const linesOf = (words: unknown): string[] => String(words ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
+
+// What you can stop paying for (WS2): its total line, with the figures from the Prices block's coaches card, so the two
+// never disagree. {later}: the card's later price ("€29"); {founding}: the figure that starts its big price ("€10" of
+// "€10 a month"). '' when either isn't there, so a wrong figure is never shown.
+export function valueTotal(words: string, coach: { later?: string; big?: string } | undefined): string {
+  const later = coach?.later?.trim() || ''
+  const founding = /^€\s?\d+(?:[.,]\d+)?/.exec(coach?.big?.trim() || '')?.[0] || ''
+  if (!later || !founding || !words) return ''
+  return words.replace('{later}', later).replace('{founding}', founding)
+}
+
 // The coming-soon names an email can be left for.
 export const SOON_TOPICS = ['training', 'academy', 'community'] as const
 export type SoonTopic = (typeof SOON_TOPICS)[number]
