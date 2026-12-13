@@ -809,3 +809,19 @@ test('WS2: the sand bands\' words read AA, light and dark', () => {
   // lp-kicker (#f0874a) in dark itself. The walk's axe-core found #a8460f on #0d0e10 before this.
   assert.match(readFileSync(new URL('./launch-page.tsx', import.meta.url), 'utf8'), /sand: \{[^}]*kicker: 'text-link dark:text-lp-kicker'/)
 })
+
+test('TR1: the Tracker\'s phone and watch share their row\'s width from md, and are their own sizes once it is 452 px', () => {
+  const src = read('./launch-page.tsx')
+  // The row is the container the pictures measure, and only a row's pictures take the fit.
+  assert.match(src, /<div data-shot-row className="@container flex items-start justify-center gap-4 sm:gap-8">\{shots\.map\(\(x\) => <Picture key=\{x\.src\} shot=\{x\} frame=\{b\.frame\} row \/>\)\}<\/div>/)
+  assert.match(src, /: <Picture shot=\{shots\[0\]\} frame=\{b\.frame\} \/>/)
+  // The phone: 4/7 of the row less the gap, at most 240. The watch: what the phone leaves, at most 180 (exact).
+  const P = 'min(240px,calc((100cqw-32px)*4/7))'
+  assert.ok(src.includes(`phone: 'md:w-[${P}]'`), 'the phone')
+  assert.ok(src.includes(`watch: 'md:w-[min(180px,calc(100cqw-32px-${P}))]'`), 'the watch')
+  // The caps are today's sm sizes and the gap is sm:gap-8: at 452 px each is its own size.
+  assert.ok(src.includes('sm:w-[240px]') && src.includes('sm:w-[180px]') && src.includes('sm:gap-8'))
+  const at = (row: number) => { const p = Math.min(240, ((row - 32) * 4) / 7); return [p, Math.min(180, row - 32 - p)] }
+  assert.deepEqual(at(452), [240, 180], 'the row at 452 px: both their own sizes')
+  for (const row of [300, 332, 358, 398, 451]) { const [p, w] = at(row); assert.ok(p + 32 + w <= row + 1e-9, `fits a ${row} px row`) }
+})

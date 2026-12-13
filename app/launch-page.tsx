@@ -50,14 +50,23 @@ const rule = 'mt-5 block h-1.5 w-20'
 
 // The pictures: a desktop screen in a square 2 px frame; a phone in a plain phone outline; the watch face in a square
 // frame. Lazy (none is above the fold), with their own sizes so nothing jumps while they load.
-function Picture({ shot, frame }: { shot: Shot; frame: string }) {
+// TR1 (Kevin 13 Dec 2026): side by side in a row (the Tracker's phone and watch), from md each takes its share of the
+// row's own width (the row is a container), never more than its own size: the phone 4/7 of the row less the 32 px gap,
+// the watch what the phone leaves (exact, where 3/7 came out 179.98 px at 452). The row needs 452 px (240 + 32 + 180);
+// from md to 1007 px its column is narrower, and the row ran past it (and past the window up to 911 px). From 1008 px
+// both are their own sizes, as before. Written out whole: Tailwind finds only class names it can read in the file.
+const ROW_FIT = {
+  phone: 'md:w-[min(240px,calc((100cqw-32px)*4/7))]',
+  watch: 'md:w-[min(180px,calc(100cqw-32px-min(240px,calc((100cqw-32px)*4/7))))]',
+}
+function Picture({ shot, frame, row = false }: { shot: Shot; frame: string; row?: boolean }) {
   if (shot.phone) return (
-    <div data-shot="phone" className={`w-[176px] sm:w-[240px] shrink-0 rounded-[30px] sm:rounded-[34px] border-2 ${frame} p-1.5 sm:p-2`}>
+    <div data-shot="phone" className={`w-[176px] sm:w-[240px] ${row ? ROW_FIT.phone : ''} shrink-0 rounded-[30px] sm:rounded-[34px] border-2 ${frame} p-1.5 sm:p-2`}>
       <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" className="block w-full h-auto rounded-[23px] sm:rounded-[26px]" />
     </div>
   )
   if (shot.watch) return (
-    <div data-shot="watch" className={`w-[120px] sm:w-[180px] shrink-0 border-2 ${frame} bg-ink`}>
+    <div data-shot="watch" className={`w-[120px] sm:w-[180px] ${row ? ROW_FIT.watch : ''} shrink-0 border-2 ${frame} bg-ink`}>
       <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" className="block w-full h-auto" />
     </div>
   )
@@ -105,7 +114,7 @@ function Feature({ s, band, flip = false }: { s: (typeof S)[number]; band: Band;
   const note = (s as { note?: { label: string; line: string } }).note
   const shots = s.shots as Shot[]
   const pics = shots.length > 1
-    ? <div className="flex items-start justify-center gap-4 sm:gap-8">{shots.map((x) => <Picture key={x.src} shot={x} frame={b.frame} />)}</div>
+    ? <div data-shot-row className="@container flex items-start justify-center gap-4 sm:gap-8">{shots.map((x) => <Picture key={x.src} shot={x} frame={b.frame} row />)}</div>
     : <Picture shot={shots[0]} frame={b.frame} />
   return (
     <section id={s.id} data-band={band} aria-labelledby={`${s.id}-title`} className={`${b.ground} py-16 sm:py-24 scroll-mt-16`}>
