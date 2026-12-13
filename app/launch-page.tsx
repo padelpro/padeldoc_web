@@ -39,7 +39,7 @@ const BAND: Record<Band, { ground: string; kicker: string; rule: string; frame: 
   copper: { ground: 'bg-copper text-paper', kicker: 'text-paper', rule: 'bg-ink', frame: 'border-ink', line: 'text-paper' },
   // WS2: the canvas's sand (the site's band colour, near black in dark). Its small caps line is the darker copper (link),
   // as copper itself reads under 4.5:1 on sand.
-  sand: { ground: 'bg-band text-lp-text', kicker: 'text-link', rule: 'bg-copper', frame: 'border-lp-line', line: 'text-lp-text' },
+  sand: { ground: 'bg-band text-lp-text', kicker: 'text-link dark:text-lp-kicker', rule: 'bg-copper', frame: 'border-lp-line', line: 'text-lp-text' },
 }
 // A heading in lines: each line of the words its own block, so a break in the copy is kept at every width.
 const Lines = ({ words }: { words: string }) => <>{linesOf(words).map((l) => <span key={l} className="block">{l}</span>)}</>
@@ -178,8 +178,9 @@ export default function LaunchPage() {
               {/* The small caps line on a solid navy strip: small words over a bright photo never fall under AA. */}
               <p className="flex"><span data-hero-category className="bg-navy px-2.5 py-1.5 text-[13px] sm:text-sm font-bold uppercase tracking-[0.14em] text-paper">{H.category}</span></p>
               {/* WS2: two lines, the break kept at every width; the second never splits (nowrap), so its size follows the
-                  window on a phone (at 360 it just fits the 320 px column). */}
-              <h1 id="hero-title" data-launch-headline className="mt-3 text-[clamp(30px,10.2vw,44px)] sm:text-6xl lg:text-[64px] xl:text-7xl font-bold tracking-tight leading-[1.02] text-balance [text-shadow:0_2px_18px_rgba(14,34,64,0.6)]">
+                  window on a phone (at 360 it just fits the 320 px column). From md to lg the hero is two columns and
+                  the words' column is under 300 px at 768, so the size follows the window there too (35 px at 768). */}
+              <h1 id="hero-title" data-launch-headline className="mt-3 text-[clamp(30px,10.2vw,44px)] sm:text-6xl md:text-[clamp(34px,4.6vw,60px)] lg:text-[64px] xl:text-7xl font-bold tracking-tight leading-[1.02] text-balance [text-shadow:0_2px_18px_rgba(14,34,64,0.6)]">
                 {linesOf(headlineOf(copy)).map((l, i) => <span key={l} className={i > 0 ? 'block whitespace-nowrap' : 'block'}>{l}</span>)}
               </h1>
               <span aria-hidden="true" className={`${rule} bg-copper`} />

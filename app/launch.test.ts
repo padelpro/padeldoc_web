@@ -273,13 +273,11 @@ test('LH1: / has the launch page\'s title, description and share card, no em das
   const { homeMetadata } = await import('./launch.ts')
   assert.deepEqual(copy.meta, {
     title: 'The Padel Doc: the padel platform for coaches and their players',
-    description: 'Score your matches on your phone or your watch and tag the video. Your matches, clips and plans in one place, shared with your coach. Free for players. Coaches start with 28 days free, no card.',
+    description: 'You and your coach on the same page. Your matches, clips and plans in one place. Free for players. Coaches get 28 days free.',
     imageAlt: 'The Padel Doc',
   })
   for (const w of Object.values(copy.meta) as string[]) assert.ok(!/[–—]/.test(w), w)
-  // LH1 kept it to 160 so a search result shows it whole. WS2 (Kevin 13 Dec 2026) put the hero's line in and kept the
-  // rest: 196 now, so a search result cuts the end ("...no card."). Kevin to choose in the WS2 report.
-  assert.ok(copy.meta.description.length <= 200, 'WS2: the brief\'s words, kept whole')
+  assert.ok(copy.meta.description.length <= 160, 'a search result shows it whole')
   const m = homeMetadata(copy.meta)
   assert.deepEqual(m.title, { absolute: copy.meta.title })
   assert.equal(m.alternates.canonical, '/')
@@ -753,7 +751,7 @@ test('WS2: the new sections\' words, exactly as the brief has them', () => {
     ['Gym and on-court plans', 'Built for padel, logged set by set.'], ['Season planning', 'Plan the year in blocks, building to the events that matter.'],
     ['Goal setting', 'Goals you set with your coach, and the steps to get there.'], ['Wellness tracking', 'Sleep, soreness and how you feel, so training fits the day.']])
   assert.deepEqual([copy.players.kicker, copy.players.title, copy.players.button, copy.players.href], ['For players', 'Free for players with a coach.', 'Sign up free', '#sign-up'])
-  assert.equal(copy.players.line, "Go through your matches and strokes with your coach(es), see what you're good at and what to work on next. Your clips, your stats and the notes from your coach(es) stay private on your page unless you decide to share.")
+  assert.equal(copy.players.line, "Go through your matches and strokes with your coach(es), see what you're good at and what to work on next. Your clips, your stats and the notes from your coach(es) stay between you and your coaches, unless you choose to share them.")
   assert.deepEqual([copy.about.kicker, copy.about.title, copy.about.research.kicker, copy.about.research.title, copy.about.research.line, copy.about.research.button, copy.about.research.href],
     ['Who built it', 'Built on the court and in the lab.', 'Research', 'What the research says about padel, in plain words.', 'New every week.', 'Read the research', '/research'])
   assert.deepEqual(copy.value.boxes.map((b: { name: string; line: string; soon?: boolean }) => [b.name, b.line, !!b.soon]), [
@@ -768,7 +766,7 @@ test('WS2: the total under What you can stop paying for comes from the Prices bl
   assert.equal(valueTotal(copy.value.total, { later: '€35', big: '€12 a month' }), 'All here for €35 a month. €12 for the first 100 coaches.')
   assert.equal(valueTotal(copy.value.total, { later: '€29', big: 'Free' }), '')
   assert.equal(valueTotal(copy.value.total, undefined), '')
-  assert.ok(!/\d/.test(copy.value.total), 'no figure written twice')
+  assert.ok(!/€|\bEUR\b/.test(copy.value.total), 'no euro figure written twice')
   // No competitor named: only the kinds of app.
   assert.ok(!/hudl|coach's eye|onform|dartfish|playsight|trainingpeaks|teambuildr|truecoach|sportscode|nacsport|longomatch/i.test(JSON.stringify(copy)))
 })
@@ -805,4 +803,7 @@ test('WS2: the sand bands\' words read AA, light and dark', () => {
     ['#f0874a', dark, 4.5, 'small caps line, dark'], ['#ece7e1', dark, 4.5, 'words, dark'], ['#a4b0b7', dark, 4.5, 'item lines, dark'], [hex('paper'), hex('navy'), 4.5, 'the Coming soon tag']] as [string, string, number, string][]) {
     assert.ok(ratio(fg, bg) >= need, `${what}: ${ratio(fg, bg).toFixed(2)}`)
   }
+  // text-link is copper-light in dark only on /research (globals.css): on the launch page the sand kicker takes
+  // lp-kicker (#f0874a) in dark itself. The walk's axe-core found #a8460f on #0d0e10 before this.
+  assert.match(readFileSync(new URL('./launch-page.tsx', import.meta.url), 'utf8'), /sand: \{[^}]*kicker: 'text-link dark:text-lp-kicker'/)
 })
