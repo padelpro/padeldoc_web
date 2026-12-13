@@ -751,7 +751,8 @@ test('WS2: the new sections\' words, exactly as the brief has them', () => {
     ['Gym and on-court plans', 'Built for padel, logged set by set.'], ['Season planning', 'Plan the year in blocks, building to the events that matter.'],
     ['Goal setting', 'Goals you set with your coach, and the steps to get there.'], ['Wellness tracking', 'Sleep, soreness and how you feel, so training fits the day.']])
   assert.deepEqual([copy.players.kicker, copy.players.title, copy.players.button, copy.players.href], ['For players', 'Free for players with a coach.', 'Sign up free', '#sign-up'])
-  assert.equal(copy.players.line, "Go through your matches and strokes with your coach(es), see what you're good at and what to work on next. Your clips, your stats and the notes from your coach(es) stay between you and your coaches, unless you choose to share them.")
+  // PV2b h (Kevin 13 Dec 2026): the player has the final say on every share.
+  assert.equal(copy.players.line, "Go through your matches and strokes with your coach(es), see what you're good at and what to work on next. Your clips, your stats and the notes from your coach(es) stay private on your page. Nothing gets shared without your yes.")
   assert.deepEqual([copy.about.kicker, copy.about.title, copy.about.research.kicker, copy.about.research.title, copy.about.research.line, copy.about.research.button, copy.about.research.href],
     ['Who built it', 'Built on the court and in the lab.', 'Research', 'What the research says about padel, in plain words.', 'New every week.', 'Read the research', '/research'])
   assert.deepEqual(copy.value.boxes.map((b: { name: string; line: string; soon?: boolean }) => [b.name, b.line, !!b.soon]), [
