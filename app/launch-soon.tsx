@@ -42,9 +42,10 @@ const TONE: Record<Tone, { button: string; done: string; small: string; label: s
 }
 
 function SoonCard({ id, name, line }: { id: SoonTopic; name: string; line: string }) {
+  // HP1 (Kevin 15 Dec 2026): a dashed card with grey words says coming soon, as the page's other dashed cards do.
   return (
-    <li data-soon-card={id} className="flex flex-col border-2 border-lp-line p-5 sm:p-6">
-      <h3 className="text-2xl font-bold tracking-tight">{name}</h3>
+    <li data-soon-card={id} className="flex flex-col border-2 border-dashed border-lp-muted p-5 sm:p-6 text-lp-muted">
+      <h3 className="text-[28px] font-bold leading-[1.1] tracking-tight">{name}</h3>
       <p className="mt-2 text-base leading-relaxed text-lp-muted">{line}</p>
       <div className="mt-auto pt-5"><TellMe id={id} name={name} tone="light" /></div>
     </li>

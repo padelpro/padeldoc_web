@@ -33,7 +33,8 @@ test('the Beta line: a small tag and Kevin\'s exact words under the scoring line
   assert.deepEqual(copy.sections.filter((s: { beta?: unknown }) => s.beta).map((s: { id: string }) => s.id), ['during'], 'once on the page')
   const page = read('./launch-page.tsx')
   const at = page.indexOf('{beta && ('), line = page.indexOf('{s.line}</p>')
-  assert.ok(line > 0 && at > line && at < page.indexOf('{photo.photo'), 'straight under the band\'s own line')
+  // HP1 (Kevin 15 Dec 2026): the band's photo is gone, so "before the photo" is now "before the band's panel".
+  assert.ok(line > 0 && at > line && at < page.indexOf('<div data-feature-panel'), 'under the band\'s own line, in the words\' half')
   const block = page.slice(at, page.indexOf(')}', at))
   assert.ok(block.includes('<p data-beta') && block.includes('<span data-beta-tag') && block.includes('{beta.tag}') && block.includes('{beta.line}'))
   assert.equal(/<a\b|<Link\b|href=|<button\b|onClick/.test(block), false, 'words only: no link, nothing to press')
@@ -82,7 +83,7 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.ok(!/VAT/i.test(JSON.stringify(copy.prices)))
   assert.deepEqual(copy.closing, { title: 'Ready when you are.', line: 'Free for players. Coaches start with 28 days free, no card.', photoAlt: 'A doubles rally on a padel court at dusk' })
   // The words live in the copy file, not the components (SW1: the price cards, the sticky bar and the phone's menu too).
-  const page = ['./launch-page.tsx', './launch-signup.tsx', './launch-soon.tsx', './launch-prices.tsx', './launch-sticky.tsx', './site-menu.tsx', './launch-player.tsx'].map(read).join('\n')
+  const page = ['./launch-page.tsx', './launch-signup.tsx', './launch-soon.tsx', './launch-prices.tsx', './launch-sticky.tsx', './site-menu.tsx', './launch-player.tsx', './launch-panel.tsx', './swipe-row.tsx'].map(read).join('\n')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\/.*$/gm, '')
   for (const w of ['Find out what', 'Sign up free', 'Ready when', 'Coming soon', 'Built by', 'Prices', '€', 'Tell me', 'email you', 'Gym and',
     'Swipe for', 'Show the', 'Coaches get', 'Every feature', 'Your players', 'Tracker', 'Tagger', 'Analyser', 'Tactics Board', 'Balance', '28 days', 'Log in', 'Close menu', 'For coaches', 'Research',
@@ -434,11 +435,14 @@ test('IMG1: the three photos, their files, alt text, lazy loading, phone crops a
     }
   }
   const src = read('./launch-page.tsx')
-  for (const [name, ws] of Object.entries(widths)) assert.ok(src.includes(`'${name}': { widths: [${ws.join(', ')}]`), name)
-  // Lazy, with sizes; the focal points that keep faces, the laptop and the ball in a phone's crop.
+  // HP1 (Kevin 15 Dec 2026): the courtside laptop photo is no longer drawn on the page (its files and its words in the
+  // copy stay, checked above); the page draws the other two.
+  for (const [name, ws] of Object.entries(widths).filter(([n]) => n !== 'tagging-laptop')) assert.ok(src.includes(`'${name}': { widths: [${ws.join(', ')}]`), name)
+  assert.ok(!src.includes("'tagging-laptop'"), 'not drawn')
+  // Lazy, with sizes; the focal points that keep faces and the ball in a phone's crop.
   assert.match(src, /sizes=\{COLUMN_SIZES\} alt=\{alt\} width=\{p\.width\} height=\{p\.height\}\s*loading="lazy"/)
   assert.match(src, /sizes="100vw" alt=\{copy\.closing\.photoAlt\}[\s\S]{0,200}loading="lazy"/)
-  assert.ok(src.includes("focus: 'object-[50%_30%]'") && src.includes("focus: 'object-[40%_50%]'") && src.includes("focus: 'object-[68%_35%]'"))
+  assert.ok(src.includes("focus: 'object-[50%_30%]'") && src.includes("focus: 'object-[68%_35%]'"))
   // The shade: white words 4.5:1 or better even over a pure white pixel of the photo.
   assert.match(src, /data-photo-shade className="absolute inset-0 bg-navy\/75"/)
   const lin = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
@@ -784,14 +788,16 @@ test('WS2: headings in lines, the order of the bands, the pillars\' links, and t
   const ids = new Set([...copy.sections.map((s: { id: string }) => s.id), copy.perform.id])
   for (const l of copy.pillars.links) assert.ok(ids.has(l.to), l.to)
   assert.deepEqual(copy.pillars.links.map((l: { to: string }) => l.to), ['during', 'any-shot', 'perform', 'for-coaches'])
-  assert.match(src, /<a href=\{`#\$\{l\.to\}`\} data-pillar=\{l\.to\} className="flex h-\[68px\] md:h-\[84px\]/)
-  // The headline's second line never splits; the break kept at every width.
-  assert.match(src, /<span key=\{l\} className=\{i > 0 \? 'block whitespace-nowrap' : 'block'\}>/)
+  // HP1 (Kevin 15 Dec 2026): 76 and 84 px tall at least (they were 68 and 84).
+  assert.match(src, /<a href=\{`#\$\{l\.to\}`\} data-pillar=\{l\.to\} className="flex h-full min-h-\[76px\] [^"]*md:min-h-\[84px\]/)
+  // The headline's second line never splits; the break kept at every width. HP1: it is in copper-light.
+  assert.match(src, /<span key=\{l\} className=\{i > 0 \? 'block whitespace-nowrap text-copper-light' : 'block'\}>/)
   // Perform's Tell me is Coming soon's own (the same list), in the light look.
   assert.match(src, /<TellMe id=\{P\.tell\.id as 'training'\} name=\{P\.tell\.name\} tone="light" \/>/)
   // Coming soon's band is white since Kevin's pick (13 Dec 2026), so its cards take the light look too.
   assert.match(read('./launch-soon.tsx'), /<TellMe id=\{id\} name=\{name\} tone="light" \/>/)
-  assert.match(read('./launch-page.tsx'), /<section data-band="soon" aria-labelledby="soon-title" className="bg-lp-band text-lp-text py-16 sm:py-24">/)
+  // HP1: the bands' space is 52 px on a phone and 80 from md (it was 64 and 96).
+  assert.match(read('./launch-page.tsx'), /<section data-band="soon" aria-labelledby="soon-title" className="bg-lp-band text-lp-text py-\[52px\] md:py-20">/)
   // For players: to the hero's card, I'm a player picked (the price card's event).
   assert.match(read('./launch-player.tsx'), /window\.dispatchEvent\(new CustomEvent\(ROLE_EVENT, \{ detail: 'player' \}\)\)/)
   assert.match(read('./launch-signup.tsx'), /window\.addEventListener\(ROLE_EVENT, onRole\)/)
@@ -811,18 +817,257 @@ test('WS2: the sand bands\' words read AA, light and dark', () => {
   assert.match(readFileSync(new URL('./launch-page.tsx', import.meta.url), 'utf8'), /sand: \{[^}]*kicker: 'text-link dark:text-lp-kicker'/)
 })
 
-test('TR1: the Tracker\'s phone and watch share their row\'s width from md, and are their own sizes once it is 452 px', () => {
-  const src = read('./launch-page.tsx')
-  // The row is the container the pictures measure, and only a row's pictures take the fit.
-  assert.match(src, /<div data-shot-row className="@container flex items-start justify-center gap-4 sm:gap-8">\{shots\.map\(\(x\) => <Picture key=\{x\.src\} shot=\{x\} frame=\{b\.frame\} row \/>\)\}<\/div>/)
-  assert.match(src, /: <Picture shot=\{shots\[0\]\} frame=\{b\.frame\} \/>/)
-  // The phone: 4/7 of the row less the gap, at most 240. The watch: what the phone leaves, at most 180 (exact).
-  const P = 'min(240px,calc((100cqw-32px)*4/7))'
-  assert.ok(src.includes(`phone: 'md:w-[${P}]'`), 'the phone')
-  assert.ok(src.includes(`watch: 'md:w-[min(180px,calc(100cqw-32px-${P}))]'`), 'the watch')
-  // The caps are today's sm sizes and the gap is sm:gap-8: at 452 px each is its own size.
-  assert.ok(src.includes('sm:w-[240px]') && src.includes('sm:w-[180px]') && src.includes('sm:gap-8'))
-  const at = (row: number) => { const p = Math.min(240, ((row - 32) * 4) / 7); return [p, Math.min(180, row - 32 - p)] }
-  assert.deepEqual(at(452), [240, 180], 'the row at 452 px: both their own sizes')
-  for (const row of [300, 332, 358, 398, 451]) { const [p, w] = at(row); assert.ok(p + 32 + w <= row + 1e-9, `fits a ${row} px row`) }
+// --- HP1 (Kevin 15 Dec 2026, "the pick"): the look of the page; what it does is as it was ------------------------------
+// TR1's test (the Tracker's phone and watch sharing a row) went with the two pictures: item 3 draws a panel instead.
+
+const D = copy.samples
+const pageSrc = () => code('./launch-page.tsx')
+const panelSrc = () => code('./launch-panel.tsx')
+
+test('HP1 words: one new line and the drawn panels\' sample labels, all in the copy file, no real person in any', () => {
+  // W1: the one new line, over the two new rows you swipe, on a phone only.
+  assert.equal(copy.swipeAll, 'Swipe for all four.')
+  // W2: every sample label under the one key, and DEMO in every panel's caption bar (the one Panel draws it).
+  assert.equal(D.demo, 'Demo')
+  assert.deepEqual(Object.keys(D).filter((k) => !k.startsWith('_')), ['demo', 'hero', 'score', 'tags', 'pose', 'week', 'page'])
+  assert.match(panelSrc(), /<span data-panel-demo className="[^"]*text-copper-light">\{detail \? `\$\{D\.demo\} \/ \$\{detail\}` : D\.demo\}<\/span>/)
+  assert.equal(panelSrc().match(/<figure\b/g)?.length, 1, 'one shared panel')
+  assert.deepEqual([D.score.name, D.score.detail, D.tags.name, D.pose.name, D.week.name, D.week.detail, D.page.name, D.page.detail],
+    ['Match Tracker', '00:48:21', 'Match Tagger', 'Analyser', 'Training', 'Week 3 of 6', 'Player page', 'Player A'])
+  assert.deepEqual(D.hero, { clip: 'Volley 00:04.12', angle: '106°' })
+  // The components hold none of these words.
+  const drawn = ['./launch-panel.tsx', './swipe-row.tsx', './launch-page.tsx'].map(code).join('\n')
+  for (const w of ['Demo', 'DEMO', 'Team', 'Last 20', 'Squat', 'Sleep', 'Soreness', 'Volley', 'weeks ago', 'This week', 'your coach', 'Swipe for', 'all four', 'Winners', 'Forced', 'Week 3', 'Player A', 'Match T', 'Gym', 'Court', 'Rest']) {
+    assert.ok(!drawn.includes(w), `${w} is in the copy file`)
+  }
+  // Made-up names only, and nothing the page does not already claim: no federation, no real player.
+  const said = JSON.stringify({ ...D, _about: '' })
+  assert.deepEqual([D.score.teams.map((t: { name: string }) => t.name), D.page.detail], [['Team A', 'Team B'], 'Player A'])
+  assert.ok(!/federation|\bFIP\b|\bPFI\b|premier padel|world padel tour/i.test(said))
+  assert.ok(!/[–—]/.test(said) && !/ - /.test(said), 'no em dashes, no spaced hyphens')
+  // The pick's wrong sample numbers are not here (item 4 and item 5).
+  assert.ok(!/Set 01|Frame 084|1st serve|"14"|"08"|"56"|78%/i.test(said))
+})
+
+test('HP1 item 1: the hero photo and its pose are one box, cut together, and every joint stays in view on a phone and a laptop', async () => {
+  const { HERO_PHOTO, POSE, HERO_CUT, heroWindow, angleArc } = await import('./launch-demo.ts')
+  assert.deepEqual(HERO_PHOTO, { width: 2576, height: 1093 })
+  const src = pageSrc()
+  // One box holds the photo and the drawing, the drawing in the photo's own coordinates.
+  const cut = src.slice(src.indexOf('<div data-hero-cut'), src.indexOf('<p aria-hidden="true" data-hero-caption'))
+  assert.ok(cut.includes('<picture>') && cut.includes('fetchPriority="high"') && cut.includes('<svg aria-hidden="true" data-hero-pose viewBox={`0 0 ${HERO_PHOTO.width} ${HERO_PHOTO.height}`}'))
+  assert.equal(cut.match(/className="absolute inset-0 h-full w-full"/g)?.length, 2, 'the photo and the drawing fill the same box')
+  assert.ok(!cut.includes('object-'), 'the box is cut, not the photo alone')
+  // The box's cut is launch-demo's: 30% off the left on a phone (7 by 4), 80% off the top from md (2.95 by 1).
+  assert.deepEqual(HERO_CUT, { phone: { shape: 7 / 4, x: 0.3 }, wide: { shape: 2.95, y: 0.8 } })
+  for (const c of ['left-[30%]', '-translate-x-[30%]', 'aspect-[2576/1093]', 'md:top-[80%]', 'md:-translate-y-[80%]', 'md:w-full', 'md:translate-x-0']) assert.ok(src.includes(c), c)
+  assert.match(src, /<div data-hero-photo className="[^"]*aspect-\[7\/4\][^"]*md:aspect-\[2\.95\][^"]*">/)
+  // Every joint, with its dot, and the angle label are inside what each cut shows.
+  for (const which of ['phone', 'wide'] as const) {
+    const w = heroWindow(which)
+    for (const [name, [x, y]] of Object.entries(POSE.joints) as [string, [number, number]][]) {
+      assert.ok(x - 16 >= w.left && x + 16 <= w.right && y - 16 >= w.top && y + 16 <= w.bottom, `${name} in the ${which} cut`)
+    }
+    const L = POSE.label
+    assert.ok(L.x >= w.left && L.x + L.width <= w.right && L.y >= w.top && L.y + L.height <= w.bottom, `the label in the ${which} cut`)
+  }
+  assert.deepEqual(Object.keys(POSE.joints), ['backAnkle', 'backKnee', 'hip', 'shoulder', 'elbow', 'wrist', 'frontKnee', 'frontAnkle'])
+  for (const [a, b] of POSE.bones) assert.ok(POSE.joints[a] && POSE.joints[b], `${a} to ${b}`)
+  assert.match(angleArc(62), /^M[\d.]+ [\d.]+ A62 62 0 0 [01] [\d.]+ [\d.]+$/)
+  // The label says the angle the drawing shows at that joint.
+  const { angleOf } = await import('./launch-demo.ts')
+  assert.equal(`${angleOf()}°`, D.hero.angle)
+  // One angle label, the caption top right and the time bar along the foot: drawn, and hidden from a screen reader.
+  assert.equal(src.match(/\{D\.hero\.angle\}/g)?.length, 1)
+  assert.match(src, /<p aria-hidden="true" data-hero-caption className="absolute right-2 top-2 [^"]*">\{D\.demo\} \/ \{D\.hero\.clip\}<\/p>/)
+  assert.match(src, /<span aria-hidden="true" data-hero-time className="absolute inset-x-0 bottom-0 /)
+  // The photo keeps its alt; navy ground, no photo behind the words; the card after the photo (a phone's order).
+  assert.ok(cut.includes('alt={H.photoAlt}'))
+  assert.match(src, /<section data-hero aria-labelledby="hero-title" className="bg-navy text-paper">/)
+  assert.ok(src.indexOf('data-hero-line') < src.indexOf('data-hero-photo') && src.indexOf('data-hero-photo') < src.indexOf('<SignUpCard id="sign-up" />'))
+})
+
+test('HP1 item 2: the four pillars in one frame, a line between, each with its icon', () => {
+  const src = pageSrc()
+  assert.match(src, /<ul className="grid grid-cols-2 md:grid-cols-4 border-2 border-lp-line">/)
+  for (const l of copy.pillars.links) assert.match(src, new RegExp(`\\n  '?${l.to}'?: 'M[\\dA-Z .]+',`), `${l.to} has an icon`)
+  assert.match(src, /<svg aria-hidden="true" viewBox="0 0 32 32" [^>]*><path d=\{PILLAR_ICON\[l\.to\]\} \/><\/svg>/)
+})
+
+test('HP1 item 3: the Tracker panel is drawn: its strip has 20 marks, 12 up and 8 down, and says so', async () => {
+  const { marksOf, tally } = await import('./launch-demo.ts')
+  const marks = marksOf(D.score.points)
+  assert.equal(marks.length, 20)
+  assert.equal(marks.filter(Boolean).length, 12, '12 up')
+  assert.equal(marks.filter((m: boolean) => !m).length, 8, '8 down')
+  assert.deepEqual(tally(D.score.points), { won: 12, lost: 8, said: '12 / 8' })
+  assert.equal(D.score.last, 'Last 20 points')
+  assert.deepEqual(D.score.teams, [{ name: 'Team A', sets: ['6', '3'], game: '40' }, { name: 'Team B', sets: ['4', '2'], game: '30' }])
+  assert.deepEqual(tally('1x0 1'), { won: 2, lost: 1, said: '2 / 1' }, 'only the marks count')
+  const panel = panelSrc()
+  // The count beside the strip is worked out from the same marks; 40 on copper, 30 on navy; up and down, never colour alone.
+  assert.ok(panel.includes('<span data-score-tally>{tally(S.points).said}</span>') && panel.includes('{marksOf(S.points).map((won, i) => ('))
+  assert.ok(panel.includes("${i === 0 ? 'bg-copper' : 'bg-navy'}") && panel.includes("${won ? '-translate-y-[55%] bg-copper' : 'translate-y-[55%] bg-lp-muted'}"))
+  assert.match(panel, /<Panel id="score" name=\{S\.name\} detail=\{S\.detail\} label=\{S\.label\}>/)
+  // The phone and watch screenshots are no longer drawn (their files and copy entries stay); the Beta line is.
+  const src = pageSrc()
+  assert.ok(!/data-shot="(phone|watch)"|ROW_FIT|data-shot-row/.test(src))
+  assert.match(src, /<Feature s=\{S\[0\]\} band="white"><ScorePanel \/><\/Feature>/)
+})
+
+test('HP1 items 4 and 5: the Tagger and Analyser screenshots in panels, zoomed on a phone, with only what the pictures show', () => {
+  const src = pageSrc(), panel = panelSrc()
+  assert.match(src, /<Feature s=\{S\[1\]\} band="navy" flip><ShotPanel kind="tags" shot=\{\(S\[1\]\.shots as Shot\[\]\)\[0\]\} look="navy" \/><\/Feature>/)
+  assert.match(src, /<Feature s=\{S\[2\]\} band="white"><ShotPanel kind="pose" shot=\{\(S\[2\]\.shots as Shot\[\]\)\[0\]\} \/><\/Feature>/)
+  // A phone: the Tagger's left 70% and top 64%; the Analyser's 65% by 64% from 4% in and 6% down. From md: whole.
+  assert.ok(panel.includes("tags: { box: 'max-md:aspect-[1120/690]', img: 'max-md:left-0 max-md:top-0 max-md:w-[142.86%]' }"))
+  assert.ok(panel.includes("pose: { box: 'max-md:aspect-[1040/640]', img: 'max-md:left-[-5.77%] max-md:top-[-9.375%] max-md:w-[153.85%]' }"))
+  assert.ok(Math.abs(100 / 142.86 - 0.7) < 0.001 && Math.abs((690 / 1120) / (1.4286 * 1075 / 1600) - 0.64) < 0.005, 'the Tagger: 70% wide, 64% tall')
+  assert.ok(Math.abs(100 / 153.85 - 0.65) < 0.001 && Math.abs(5.77 / 153.85 - 0.0375) < 0.001, 'the Analyser: 65% wide, from just under 4% in')
+  assert.match(panel, /<img src=\{shot\.src\} alt=\{shot\.alt\} width=\{shot\.width\} height=\{shot\.height\} loading="lazy" decoding="async"/)
+  // The numbers under the Tagger's picture are the ones its own Totals show (5 winners, 1 forced, 3 unforced: the
+  // nine tagged moments its Play all button counts), not the pick's.
+  assert.deepEqual(D.tags.totals, [{ n: '5', name: 'Winners' }, { n: '1', name: 'Forced' }, { n: '3', name: 'Unforced' }])
+  assert.equal(D.tags.totals.reduce((a: number, t: { n: string }) => a + Number(t.n), 0), 9)
+  // Neither caption says more than DEMO: no set, no frame number the picture does not show.
+  assert.ok(!('detail' in D.tags) && !('detail' in D.pose))
+  // The courtside laptop photo has left the band; its four lines and the Playing someone new? box stay.
+  assert.ok(src.includes('{list && (') && src.includes('{note && (') && !src.includes('photo.photo'))
+})
+
+test('HP1 item 6: Perform: Tell me under the heading, a dashed sample week of seven days, three boxes, four dashed cards', () => {
+  const src = pageSrc(), panel = panelSrc()
+  const band = src.slice(src.indexOf('data-band="perform"'), src.indexOf('data-band="copper"'))
+  const order = ['{P.kicker}', '{P.tag}', '{P.title}', '<TellMe id={P.tell.id as \'training\'}', '<WeekPanel />', '<SwipeRow id="perform" hint={copy.swipeAll}', 'data-perform-item']
+  for (let i = 1; i < order.length; i++) assert.ok(band.indexOf(order[i - 1]) > 0 && band.indexOf(order[i - 1]) < band.indexOf(order[i]), `${order[i - 1]} before ${order[i]}`)
+  assert.deepEqual(D.week.days.map((d: { day: string; does: string[] }) => [d.day, d.does.join('+')]),
+    [['M', 'gym'], ['T', 'court'], ['W', 'rest'], ['T', 'gym+court'], ['F', 'rest'], ['S', 'match'], ['S', 'court']])
+  assert.deepEqual(D.week.kinds, { gym: 'Gym', court: 'Court', rest: 'Rest', match: 'Match' })
+  assert.deepEqual(D.week.stats, [{ n: '3x8', name: 'Squat 40 kg' }, { n: '7.5 h', name: 'Sleep' }, { n: '2/5', name: 'Soreness' }])
+  // Gym navy, Court copper, Match blue, Rest a dashed outline; each block has its word; the frame is dashed.
+  for (const k of ["gym: 'bg-navy text-paper'", "court: 'bg-copper text-paper'", "match: 'bg-match text-paper'", "rest: 'outline-2 -outline-offset-2 outline-dashed outline-lp-muted text-lp-muted'"]) assert.ok(panel.includes(k), k)
+  assert.equal(hex('match'), '#0865c2')
+  assert.match(panel, /<Panel id="week" name=\{W\.name\} detail=\{W\.detail\} label=\{W\.label\} dashed>/)
+  assert.ok(panel.includes("${dashed ? 'border-dashed' : ''}"))
+  assert.ok(src.includes("const DASHED = 'border-2 border-dashed border-lp-muted text-lp-muted'") && band.includes('className={`${DASHED} p-5 md:p-6`}'))
+  assert.equal(copy.perform.items.length, 4)
+})
+
+test('HP1 item 7: Connect: one drawn panel, white in light and dark, and its three changes are right', async () => {
+  const { changeOf } = await import('./launch-demo.ts')
+  const G = D.page
+  assert.deepEqual([G.then, G.now, G.from, G.note], ['4 weeks ago', 'This week', 'From your coach, last lesson', 'Better on the lob. Stay patient. Before next time: serve to the T, 30 balls.'])
+  assert.deepEqual(G.rows.map((r: { name: string; then: number; now: number; unit: string }) => [r.name, `${r.then}${r.unit}`, `${r.now}${r.unit}`, changeOf(r.then, r.now, G)]), [
+    ['Volley accuracy', '64%', '81%', 'up 17'], ['Errors per set', '9', '5', 'down 4'], ['First serves in', '61%', '78%', 'up 17']])
+  // The sums, from the copy's own numbers.
+  assert.deepEqual(G.rows.map((r: { then: number; now: number }) => Math.abs(r.now - r.then)), [81 - 64, 9 - 5, 78 - 61])
+  assert.deepEqual([81 - 64, 9 - 5, 78 - 61], [17, 4, 17])
+  assert.equal(changeOf(5, 5, G), '')
+  const panel = panelSrc(), src = pageSrc()
+  assert.ok(panel.includes('{changeOf(r.then, r.now, G)}'), 'worked out, never typed')
+  // White with black words whatever the device's theme; the second column on pale sand, its heading in copper-dark.
+  assert.ok(panel.includes("white: { box: '[color-scheme:light] border-ink bg-paper text-ink'"))
+  assert.match(panel, /<Panel id="page" name=\{G\.name\} detail=\{G\.detail\} label=\{G\.label\} look="white">/)
+  assert.ok(panel.includes("${c ? `border-l-2 ${L.line} bg-sand-pale` : ''}") && panel.includes("${c ? 'text-copper-dark' : L.muted}"))
+  // The photo and the player-page screenshot have left the band; the quote is still at its foot.
+  const band = src.slice(src.indexOf('data-band="copper"'), src.indexOf('data-band="players"'))
+  assert.ok(band.includes('<ThenNowPanel />') && !band.includes('<Photo') && !band.includes('shots'))
+  assert.ok(band.indexOf('<ThenNowPanel />') < band.indexOf('<p data-quote'))
+})
+
+test('HP1 the panels: a drawn panel is role="img" with a plain label and holds nothing to tap or focus', () => {
+  const panel = panelSrc()
+  assert.match(panel, /<figure data-panel=\{id\} role=\{label \? 'img' : undefined\} aria-label=\{label\} className=\{`border-2 /)
+  assert.match(panel, /<figcaption data-panel-bar className=\{`flex items-center justify-between gap-3 border-b-4 border-copper bg-navy [^`]*font-mono text-xs font-medium uppercase [^`]*text-paper`\}>/)
+  for (const k of ['score', 'week', 'page']) assert.ok(D[k].label.length > 30 && !/[–—]/.test(D[k].label), k)
+  assert.equal(/<a\b|<Link\b|href=|<button\b|onClick|tabIndex|<input\b/.test(panel), false)
+  assert.ok(!/^'use client'/.test(read('./launch-panel.tsx')), 'drawn on the server: no script of its own')
+})
+
+test('HP1 items 8, 10 and 11: For players has the photo, Coming soon two dashed cards, What you can stop paying for is sand', () => {
+  const src = pageSrc()
+  const players = src.slice(src.indexOf('data-band="players"'), src.indexOf('data-band="about"'))
+  // The words and the button first in the page (a phone), the photo second; from md the photo is on the left.
+  assert.ok(players.indexOf('<PlayerSignUp') > 0 && players.indexOf('<PlayerSignUp') < players.indexOf('<Photo name={S[3].photo as PhotoName}'))
+  assert.ok(players.includes('<div className="md:order-2">') && players.includes('<div className="md:order-1">'))
+  assert.match(read('./launch-soon.tsx'), /<li data-soon-card=\{id\} className="flex flex-col border-2 border-dashed border-lp-muted /)
+  assert.match(read('./launch-soon.tsx'), /<ul data-soon className=\{`grid gap-4 sm:gap-6 \$\{S\.names\.length === 2 \? 'md:grid-cols-2'/)
+  const value = src.slice(src.indexOf('data-band="value"'), src.indexOf('data-band="prices"'))
+  assert.match(src, /<section id="stop-paying" data-band="value" aria-labelledby="value-title" className=\{`\$\{BAND\.sand\.ground\} /)
+  assert.ok(value.includes('<SwipeRow id="value" hint={copy.swipeAll}') && value.includes("? `${DASHED} p-5 md:p-6` : 'border-2 border-lp-line p-5 md:p-6'"))
+  assert.deepEqual(copy.value.boxes.map((b: { soon?: boolean }) => !!b.soon), [false, false, false, true], 'the fourth is the dashed one')
+  assert.ok(value.includes("valueTotal(V.total, copy.prices.cards.find((c) => c.id === 'coaches'))"))
+})
+
+test('HP1 the rows you swipe: the price row\'s own way (native scroll, snap, dots from the scroll position), 88% cards, a hint on a phone only', () => {
+  const row = code('./swipe-row.tsx')
+  assert.match(row, /^'use client'/)
+  assert.ok(!/from ['"](?!react|\.\/)/.test(row), 'no library')
+  assert.ok(row.includes("import { nearestCard } from './phone'") && row.includes('setAt(nearestCard('), 'the price row\'s own sum')
+  assert.ok(row.includes("r.addEventListener('scroll', onScroll, { passive: true })") && !/touch(start|move|end)|pointer(down|move|up)/i.test(row))
+  assert.ok(row.includes("behavior: calm ? 'auto' : 'smooth'") && row.includes("window.matchMedia('(prefers-reduced-motion: reduce)').matches") && !row.includes('scrollIntoView'))
+  // The hint: a phone only. The dots: a phone only, 44 px buttons named for their cards, the current one marked.
+  assert.match(row, /<p data-swipe-hint=\{id\} className="md:hidden [^"]*">\{hint\}<\/p>/)
+  assert.match(row, /<div data-swipe-dots=\{id\} className="md:hidden /)
+  assert.match(row, /<button key=\{n\} type="button" data-swipe-dot=\{i\} aria-label=\{n\} aria-current=\{i === at \? 'true' : undefined\} onClick=\{\(\) => show\(i\)\}\s*className="inline-flex h-11 w-11 items-center justify-center /)
+  assert.match(row, /<span aria-hidden="true" className=\{i === at \? 'block h-2 w-5 bg-lp-kicker' : 'block h-2 w-2 bg-lp-muted'\} \/>/)
+  assert.match(row, /<ul ref=\{row\} data-swipe-row=\{id\} className="sw-row relative mt-3 md:mt-0 md:grid md:grid-cols-2 md:gap-4">/)
+  // Its CSS: below md only, 88% of the page's column, snapping to the start, its own bar hidden.
+  const css = read('./globals.css')
+  const phone = css.slice(css.indexOf('@media (width < 48rem) {\n  .sw-row'))
+  assert.ok(phone.startsWith('@media (width < 48rem)'), 'below md only')
+  for (const rule of ['overflow-x: auto;', 'scroll-snap-type: x mandatory;', 'scrollbar-width: none;', '.sw-row::-webkit-scrollbar { display: none; }',
+    '.sw-row > li { flex: 0 0 calc((100vw - 2 * var(--sw-edge)) * 0.88); scroll-snap-align: start; }']) assert.ok(phone.includes(rule), rule)
+  // The page has two of them, each with the one hint and its cards' names for the dots; the price row is its own file.
+  const src = pageSrc()
+  assert.equal(src.match(/<SwipeRow /g)?.length, 2)
+  assert.ok(src.includes('names={P.items.map((it) => it.name)}') && src.includes('names={V.boxes.map((x) => x.name)}'))
+  assert.ok(!code('./launch-prices.tsx').includes('SwipeRow') && src.includes('<PriceCards />'))
+  // The sum at 390 wide: cards of 308 with 12 between, the first 20 px in; the row is 1308 long, so it scrolls 918.
+  const at390 = [0, 1, 2, 3].map((i) => ({ left: 20 + i * 320, width: 308 }))
+  return import('./phone.ts').then(({ nearestCard }) => assert.deepEqual([0, 100, 170, 320, 640, 918].map((x) => nearestCard(at390, x, 390)), [0, 0, 1, 1, 2, 3]))
+})
+
+test('HP1 colours: every new pair that carries words reads AA, light and dark', () => {
+  const css = read('./globals.css')
+  const dark = css.slice(css.indexOf('@media (prefers-color-scheme: dark) {'), css.indexOf('/* The research pages'))
+  const lp = (k: string) => { const m = new RegExp(`--color-lp-${k}: (#[0-9a-f]{6})`).exec(dark); assert.ok(m, k); return m![1] }
+  const sandDark = '#0d0e10'
+  assert.match(dark, /--color-band: +#0d0e10;/)
+  const pairs: [string, string, string, number][] = [
+    // The hero: the small caps line and the headline's second line on navy; the caption and the angle label.
+    ['hero small caps line and second line', hex('copper-light'), hex('navy'), 4.5], ['hero caption', hex('paper'), hex('navy'), 4.5],
+    // A panel's caption bar: the name, and DEMO in copper-light, on navy (the same in dark).
+    ['caption name', hex('paper'), hex('navy'), 4.5], ['caption DEMO', hex('copper-light'), hex('navy'), 4.5],
+    // The pillars: name, line and icon on white, and on the dark panel.
+    ['pillar name', hex('lp-text'), hex('lp-band'), 4.5], ['pillar line', hex('lp-muted'), hex('lp-band'), 4.5], ['pillar icon', hex('lp-kicker'), hex('lp-band'), 3],
+    ['pillar name, dark', lp('text'), lp('band'), 4.5], ['pillar line, dark', lp('muted'), lp('band'), 4.5], ['pillar icon, dark', lp('kicker'), lp('band'), 3],
+    // The score panel: the game on copper and on navy; the marks (3:1) on the panel.
+    ['40 on copper', hex('paper'), hex('copper'), 4.5], ['30 on navy', hex('paper'), hex('navy'), 4.5],
+    ['mark up', hex('copper'), hex('lp-band'), 3], ['mark down', hex('lp-muted'), hex('lp-band'), 3], ['mark up, dark', hex('copper'), lp('band'), 3], ['mark down, dark', lp('muted'), lp('band'), 3],
+    // The Beta and Coming soon tags: white on copper.
+    ['tags', hex('paper'), hex('copper'), 4.5],
+    // The Tagger's list on navy: its words and ticks.
+    ['list words', hex('paper'), hex('navy'), 4.5], ['list tick', hex('copper-light'), hex('navy'), 3],
+    // The week: its blocks' words, the day letters and Rest on the panel, the boxes' small words.
+    ['Gym', hex('paper'), hex('navy'), 4.5], ['Court', hex('paper'), hex('copper'), 4.5], ['Match', hex('paper'), hex('match'), 4.5],
+    ['Rest and the day letters', hex('lp-muted'), hex('lp-band'), 4.5], ['Rest and the day letters, dark', lp('muted'), lp('band'), 4.5],
+    ['the boxes\' numbers', hex('lp-text'), hex('lp-band'), 4.5], ['the boxes\' numbers, dark', lp('text'), lp('band'), 4.5],
+    // The dashed cards and the hint on sand, and on near black; the dots there (3:1).
+    ['dashed card words', hex('lp-muted'), hex('band'), 4.5], ['dashed card words, dark', lp('muted'), sandDark, 4.5],
+    ['card words on sand', hex('lp-text'), hex('band'), 4.5], ['card words on sand, dark', lp('text'), sandDark, 4.5],
+    ['dot on sand', hex('lp-muted'), hex('band'), 3], ['current dot on sand', hex('lp-kicker'), hex('band'), 3], ['dot, dark', lp('muted'), sandDark, 3], ['current dot, dark', lp('kicker'), sandDark, 3],
+    // The dashed Coming soon cards on white, and on the dark panel.
+    ['soon card words', hex('lp-muted'), hex('lp-band'), 4.5], ['soon card words, dark', lp('muted'), lp('band'), 4.5],
+    // The player page: white in light and dark. Black and grey words on white and on pale sand, the heading in
+    // copper-dark there, the change in green.
+    ['page words', hex('ink'), hex('paper'), 4.5], ['page small words', hex('card-muted'), hex('paper'), 4.5],
+    ['page words on pale sand', hex('ink'), hex('sand-pale'), 4.5], ['page small words on pale sand', hex('card-muted'), hex('sand-pale'), 4.5],
+    ['This week', hex('copper-dark'), hex('sand-pale'), 4.5], ['the change', hex('accent-3'), hex('sand-pale'), 4.5],
+  ]
+  for (const [what, fg, bg, need] of pairs) assert.ok(ratio(fg, bg) >= need, `${what}: ${fg} on ${bg} is ${ratio(fg, bg).toFixed(2)}, under ${need}`)
+  // Copper itself would not do for the small heading on pale sand: that is why it is copper-dark.
+  assert.ok(ratio(hex('copper'), hex('sand-pale')) < 4.5)
+  // The sample's fixed colours are not ones the dark set changes.
+  for (const k of ['match', 'sand-pale', 'navy', 'copper', 'copper-dark', 'copper-light', 'paper', 'ink', 'card-muted', 'accent-3']) assert.ok(!new RegExp(`--color-${k}:`).test(dark), `${k} is the same in dark`)
 })

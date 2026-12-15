@@ -143,6 +143,68 @@
     ],
     "total": "All here for {later} a month. {founding} for the first 100 coaches."
   },
+  "swipeAll": "Swipe for all four.",
+  "samples": {
+    "_about": "HP1 (Kevin 15 Dec 2026): the sample labels inside the drawn panels, every one made up, no real person in any. \"demo\" is in every panel's caption bar. \"points\": the last 20 points in order, 1 won and 0 lost; the page counts them for the \"12 / 8\" beside \"last\". \"page\": the change shown is worked out from then and now. \"label\": what a screen reader is told a drawn panel is.",
+    "demo": "Demo",
+    "hero": { "clip": "Volley 00:04.12", "angle": "106°" },
+    "score": {
+      "name": "Match Tracker",
+      "detail": "00:48:21",
+      "label": "A sample match score: Team A 6, 3 and 40, Team B 4, 2 and 30, and the last 20 points, 12 won and 8 lost",
+      "teams": [
+        { "name": "Team A", "sets": ["6", "3"], "game": "40" },
+        { "name": "Team B", "sets": ["4", "2"], "game": "30" }
+      ],
+      "last": "Last 20 points",
+      "points": "11010110011100110101"
+    },
+    "tags": {
+      "name": "Match Tagger",
+      "totals": [
+        { "n": "5", "name": "Winners" },
+        { "n": "1", "name": "Forced" },
+        { "n": "3", "name": "Unforced" }
+      ]
+    },
+    "pose": { "name": "Analyser" },
+    "week": {
+      "name": "Training",
+      "detail": "Week 3 of 6",
+      "label": "A sample training week: gym, court, rest and a match, with one lift, sleep and soreness under it",
+      "kinds": { "gym": "Gym", "court": "Court", "rest": "Rest", "match": "Match" },
+      "days": [
+        { "day": "M", "does": ["gym"] },
+        { "day": "T", "does": ["court"] },
+        { "day": "W", "does": ["rest"] },
+        { "day": "T", "does": ["gym", "court"] },
+        { "day": "F", "does": ["rest"] },
+        { "day": "S", "does": ["match"] },
+        { "day": "S", "does": ["court"] }
+      ],
+      "stats": [
+        { "n": "3x8", "name": "Squat 40 kg" },
+        { "n": "7.5 h", "name": "Sleep" },
+        { "n": "2/5", "name": "Soreness" }
+      ]
+    },
+    "page": {
+      "name": "Player page",
+      "detail": "Player A",
+      "label": "A player's page: three match numbers four weeks ago and this week, and the coach's last note",
+      "then": "4 weeks ago",
+      "now": "This week",
+      "up": "up {n}",
+      "down": "down {n}",
+      "rows": [
+        { "name": "Volley accuracy", "then": 64, "now": 81, "unit": "%" },
+        { "name": "Errors per set", "then": 9, "now": 5, "unit": "" },
+        { "name": "First serves in", "then": 61, "now": 78, "unit": "%" }
+      ],
+      "from": "From your coach, last lesson",
+      "note": "Better on the lob. Stay patient. Before next time: serve to the T, 30 balls."
+    }
+  },
   "credit": "Built by Dr Kevin O'Brien, sport scientist, padel coach and Ireland international.",
   "soon": {
     "label": "Coming soon",
