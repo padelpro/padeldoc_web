@@ -44,6 +44,12 @@
   --color-lp-line:      #111111;
   --color-lp-kicker:    #c2551b;
   --color-lp-muted:     #4b5560;
+  /* The launch page's drawn samples (HP1, Kevin 15 Dec 2026), the same in light and dark. match: the sample week's
+     Match block, white words on it 5.6:1. sand-pale: the player page sample's "this week" column, on a white panel;
+     black words 17:1, its small grey words (card-muted) 6.6:1, its heading in copper-dark 5.2:1 (copper itself is
+     4.0:1 there, under AA), the green change 6.0:1. */
+  --color-match:        #0865c2;
+  --color-sand-pale:    #f3efe9;
   /* The site pages in the new look (SP1, Kevin 2 Dec 2026: /tools, /research, /about, /privacy, /cookies, /contribute).
      line: the 2 px lines on cards, boxes and tables. link: links and small copper words on white or the page (copper-dark,
      5.9:1 on white, 5.4:1 on the page; the copper itself is 4.15:1 on the page, under AA for small words). card: a
@@ -219,6 +225,23 @@ html[data-theme="dark"]:has([data-research]) body { color-scheme: dark; }
   .sw-swipe::after { content: ""; flex: 0 0 calc(var(--sw-side) - 12px); }
   /* The page's edges are 20 px, 24 px from sm: the row's margins undo exactly that, never more than the window. */
   @media (width >= 40rem) { .sw-swipe { margin-inline: -1.5rem; } }
+}
+/* .sw-row: the launch page's other rows you swipe below md (swipe-row.tsx, HP1, Kevin 15 Dec 2026: Perform's four and
+   What you can stop paying for's four). The same native row as .sw-swipe (CSS scroll-snap, no library, its own bar
+   hidden, the page never scrolls sideways), but each card is 88% of the page's column and snaps to its start, level
+   with the words above it, so the next card's edge shows on the right. The space after the last card is a real box,
+   as .sw-swipe's. From md up it is a grid, two by two. */
+@media (width < 48rem) {
+  .sw-row {
+    --sw-edge: 1.25rem;
+    display: flex; gap: 12px; margin-inline: calc(-1 * var(--sw-edge)); padding-inline-start: var(--sw-edge); scroll-padding-inline-start: var(--sw-edge);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sw-row::-webkit-scrollbar { display: none; }
+  .sw-row > li { flex: 0 0 calc((100vw - 2 * var(--sw-edge)) * 0.88); scroll-snap-align: start; }
+  .sw-row::after { content: ""; flex: 0 0 calc(var(--sw-edge) - 12px); }
+  @media (width >= 40rem) { .sw-row { --sw-edge: 1.5rem; } }
 }
 
 body {
