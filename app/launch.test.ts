@@ -925,6 +925,22 @@ test('HP1 items 4 and 5: the Tagger and Analyser screenshots in panels, zoomed o
   assert.ok(Math.abs(100 / 142.86 - 0.7) < 0.001 && Math.abs((690 / 1120) / (1.4286 * 1075 / 1600) - 0.64) < 0.005, 'the Tagger: 70% wide, 64% tall')
   assert.ok(Math.abs(100 / 153.85 - 0.65) < 0.001 && Math.abs(5.77 / 153.85 - 0.0375) < 0.001, 'the Analyser: 65% wide, from just under 4% in')
   assert.match(panel, /<img src=\{shot\.src\} alt=\{shot\.alt\} width=\{shot\.width\} height=\{shot\.height\} loading="lazy" decoding="async"/)
+  // TW12 item 10: a screen under 600 px wide gets a smaller copy of each (fewer pixels, the same shape, so the img's
+  // width and height still hold its place); from 600 px the file is the one it always was. The img line is unchanged.
+  assert.ok(panel.includes("export const SMALL_SHOT = '(max-width: 599px)'"))
+  assert.match(panel, /<picture className="contents">\s*\{shot\.small && <source media=\{SMALL_SHOT\} srcSet=\{shot\.small\} \/>\}\s*<img src=\{shot\.src\} /)
+  assert.equal(panel.match(/<source\b/g)?.length, 1, 'one source: nothing but the small copy is swapped in')
+  for (const i of [1, 2]) {
+    const shot = (copy.sections[i].shots as { src: string; small: string; width: number; height: number }[])[0]
+    assert.equal(shot.small, shot.src.replace(/\.webp$/, '-1280.webp'))
+    const small = readFileSync(new URL(`../public${shot.small}`, import.meta.url)), full = readFileSync(new URL(`../public${shot.src}`, import.meta.url))
+    assert.ok(small.length < full.length * 0.6, `${shot.small} is ${small.length} bytes, the original ${full.length}`)
+    // A lossy WebP's own header (VP8 at byte 12): its width and height are the 14 bits at bytes 26 and 28.
+    assert.equal(small.toString('latin1', 12, 16), 'VP8 ')
+    const [w, h] = [small.readUInt16LE(26) & 0x3fff, small.readUInt16LE(28) & 0x3fff]
+    assert.equal(w, 1280)
+    assert.equal(w * shot.height, h * shot.width, `${shot.small} is ${w} x ${h}: the original's shape exactly`)
+  }
   // The numbers under the Tagger's picture are the ones its own Totals show (5 winners, 1 forced, 3 unforced: the
   // nine tagged moments its Play all button counts), not the pick's.
   assert.deepEqual(D.tags.totals, [{ n: '5', name: 'Winners' }, { n: '1', name: 'Forced' }, { n: '3', name: 'Unforced' }])

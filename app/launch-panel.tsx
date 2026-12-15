@@ -60,7 +60,10 @@ export function ScorePanel() {
 
 // A real screenshot in a panel. A phone: zoomed to the part that reads (the box is that part's shape and the
 // screenshot is drawn wider than it, from its own corner); from md the whole screenshot.
-type Shot = { src: string; width: number; height: number; alt: string }
+// A screen under 600 px wide gets the copy file's "small": the same picture with fewer pixels and the same shape, so
+// the width and height below still hold its place (TW12, Kevin 15 Dec 2026). From 600 px the file is as before.
+type Shot = { src: string; small?: string; width: number; height: number; alt: string }
+export const SMALL_SHOT = '(max-width: 599px)'
 const ZOOM = {
   // The Tagger: the left 70% and the top 64% (the video, its buttons and the timeline).
   tags: { box: 'max-md:aspect-[1120/690]', img: 'max-md:left-0 max-md:top-0 max-md:w-[142.86%]' },
@@ -72,8 +75,11 @@ export function ShotPanel({ kind, shot, look = 'band' }: { kind: 'tags' | 'pose'
   return (
     <Panel id={kind} name={D[kind].name} look={look}>
       <div data-shot={kind} className={`relative overflow-hidden bg-ink ${ZOOM[kind].box}`}>
-        <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async"
-          className={`block h-auto max-md:absolute max-md:max-w-none md:w-full ${ZOOM[kind].img}`} />
+        <picture className="contents">
+          {shot.small && <source media={SMALL_SHOT} srcSet={shot.small} />}
+          <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async"
+            className={`block h-auto max-md:absolute max-md:max-w-none md:w-full ${ZOOM[kind].img}`} />
+        </picture>
       </div>
       {totals && (
         <dl data-shot-totals className={`flex justify-between gap-2 border-t-2 ${LOOK[look].line} ${pad}`}>

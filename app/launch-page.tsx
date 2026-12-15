@@ -34,7 +34,7 @@ import { BTN_ON_NAVY, BTN_PRIMARY } from './ui'
 // words (globals.css --lp-*) and the sand bands to near black; the photos, the navy and copper bands, the white
 // sign-up card and the copper band's white panel stay as they are.
 const S = copy.sections
-type Shot = { src: string; width: number; height: number; alt: string }
+type Shot = { src: string; small?: string; width: number; height: number; alt: string }
 type Band = 'white' | 'navy' | 'copper' | 'sand'
 const GET = copy.prices.get
 const P = copy.perform, PL = copy.players, AB = copy.about, V = copy.value, D = copy.samples
