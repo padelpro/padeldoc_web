@@ -58,6 +58,13 @@ export function wireCarousel(root: HTMLElement, liveLabel = 'Slide {n} of {m}'):
   next?.addEventListener('click', onNext)
   bar.hidden = false
   root.classList.add('r-car-js')
+  // TW13: the dots share one row (globals.css). When even 24 px each would not fit, they are not shown and the counter
+  // alone stays; swiping and the arrow keys still move the slides.
+  const dotsBox = root.querySelector<HTMLElement>('.r-car-dots')
+  const fit = () => { if (dotsBox) dotsBox.classList.toggle('r-car-dots-off', dotsBox.getBoundingClientRect().width + 0.5 < m * 24) }
+  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+  watch?.observe(bar)
+  fit()
 
   return () => {
     cancelAnimationFrame(frame)
@@ -66,6 +73,8 @@ export function wireCarousel(root: HTMLElement, liveLabel = 'Slide {n} of {m}'):
     prev?.removeEventListener('click', onPrev)
     next?.removeEventListener('click', onNext)
     dots.forEach((d, k) => d.removeEventListener('click', onDots[k]))
+    watch?.disconnect()
+    dotsBox?.classList.remove('r-car-dots-off')
     bar.hidden = true
     root.classList.remove('r-car-js')
   }
