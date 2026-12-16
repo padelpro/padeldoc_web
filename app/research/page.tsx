@@ -44,7 +44,7 @@ export default function ResearchIndex() {
             {posts.map((p) => (
               <li key={p.slug}>
                 <a href={postPath(p.slug)} data-post-card className={`group flex flex-col sm:flex-row gap-4 ${CARD} p-4 hover:border-copper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`}>
-                  <img src={imageUrl(p.image)} alt="" className="w-full sm:w-40 aspect-[16/9] sm:aspect-square object-cover border-2 border-line bg-panel-2 shrink-0" loading="lazy" />
+                  <img src={imageUrl(p.image)} alt="" className="w-full sm:w-40 aspect-[16/9] sm:aspect-square object-cover object-top sm:object-center border-2 border-line bg-panel-2 shrink-0" loading="lazy" />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
                       <time dateTime={p.date}>{longDate(p.date)}</time>

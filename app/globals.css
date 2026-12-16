@@ -181,8 +181,11 @@ html[data-theme="dark"]:has([data-research]) body { color-scheme: dark; }
 .r-car-js .r-car-track::-webkit-scrollbar { display: none; }
 .r-car-bar { margin-top: 4px; display: flex; align-items: center; gap: 4px; }
 .r-car-bar[hidden] { display: none; }
-.r-car-dots { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
-.r-car-dot { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+/* TW13 (Kevin 16 Dec 2026): the dots stay on one row. They share the row: each tap area 44 high and as wide as the row
+   allows, up to 44, never under 24. When 24 each would not fit, carousel-wire.ts hides them and the counter stays. */
+.r-car-dots { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; }
+.r-car-dots-off { visibility: hidden; }
+.r-car-dot { flex: 0 1 44px; width: 44px; min-width: 24px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .r-car-dot span { width: 8px; height: 8px; background: var(--color-muted); transition: width 0.15s; }
 .r-car-dot:hover span { background: var(--color-text); }
 .r-car-dot[aria-current="true"] span { width: 20px; background: var(--color-copper); }

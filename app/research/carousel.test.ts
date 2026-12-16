@@ -110,7 +110,7 @@ function withSlideFilesFake(p: Post): Post {
   return { ...p, slides: p.slides!.map((s, i) => ({ ...s, width: 1080, height: i === 4 ? 1080 : 1350 })) }
 }
 
-test('the markup: a labelled carousel, five slides "n of 5", five 44 px dot buttons, the counter, the hook', () => {
+test('the markup: a labelled carousel, five slides "n of 5", five dot buttons (44 px high, 24 to 44 wide), the counter, the hook', () => {
   const html = carouselHtml(five(), copy.carousel)
   assert.match(html, /^<section class="r-car" data-carousel aria-roledescription="carousel" aria-label="Slides: A &lt;b&gt;&amp; title\?" style="--car-w:1080;--car-h:1350">/)
   assert.equal((html.match(/role="group" aria-roledescription="slide"/g) || []).length, 5)
@@ -142,11 +142,17 @@ test('with JavaScript off: a scroll row that snaps, the controls hidden until ca
   assert.match(css, /\.r-car-track \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/)
   assert.match(css, /\.r-car-slide \{[^}]*flex: 0 0 min\(86%,[^}]*aspect-ratio: var\(--car-w\) \/ var\(--car-h\); scroll-snap-align: start;/, 'the next slide peeks; the shape is fixed')
   assert.match(css, /\.r-car-bar\[hidden\] \{ display: none; \}/)
-  assert.match(css, /\.r-car-dot \{ width: 44px; height: 44px;/)
+  // TW13 (Kevin 16 Dec 2026): one row of dots, each tap area 44 high and 24 to 44 wide; too many to fit, none shown.
+  assert.match(css, /\.r-car-dot \{ flex: 0 1 44px; width: 44px; min-width: 24px; height: 44px;/)
+  assert.match(css, /\.r-car-dots \{ display: flex; align-items: center; flex: 0 1 auto; min-width: 0; \}/)
+  assert.ok(!/\.r-car-dots \{[^}]*flex-wrap: wrap/.test(css), 'the dots never wrap onto a second row')
+  assert.match(css, /\.r-car-dots-off \{ visibility: hidden; \}/)
+  assert.match(css, /\.r-car-count \{[^}]*white-space: nowrap;/, 'the counter is never wrapped')
   assert.match(css, /\.r-car-arrow \{[^}]*width: 44px; height: 44px;/)
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{ \.r-car-track \{ scroll-behavior: smooth; \} \}/)
   const wire = read('app', 'research', 'carousel-wire.ts')
   assert.match(wire, /bar\.hidden = false/)
+  assert.match(wire, /classList\.toggle\('r-car-dots-off', dotsBox\.getBoundingClientRect\(\)\.width \+ 0\.5 < m \* 24\)/, 'under 24 px a dot: no dots')
   assert.match(wire, /prefers-reduced-motion: reduce/)
   assert.match(wire, /ArrowRight/)
   assert.match(wire, /ArrowLeft/)
