@@ -153,16 +153,36 @@ test('with JavaScript off: a scroll row that snaps, the controls hidden until ca
   assert.ok(!/setInterval|setTimeout/.test(wire), 'no autoplay')
 })
 
-test('posts without slides: the post page draws them as before, and no real post has slides', () => {
+// PUB1 (Kevin 16 Dec 2026): the first real posts with slides. Exactly these three, with this many slides each.
+const WITH_SLIDES: Record<string, number> = { '2026-11-30-research-roundup': 7, '2026-12-07-research-roundup': 9, '2026-12-14-research-roundup': 7 }
+
+test('posts without slides: the post page draws them as before; exactly three real posts have slides, 7, 9 and 7', () => {
   const page = read('app', 'research', '[slug]', 'page.tsx')
   assert.ok(page.includes(`) : (\n          <img src={imageUrl(p.image)} alt={copy.imageAlt.replace('{title}', p.title)} className="mt-8 w-full border-2 border-line bg-panel-2" />\n        )}`),
     'the hero picture for a post without slides (SP1: square, in a 2 px frame)')
   const content = join(root, 'content', 'research')
+  const seen: Record<string, number> = {}
   for (const f of readdirSync(content).filter((f) => f.endsWith('.md'))) {
-    const p = postFrom(readFileSync(join(content, f), 'utf8'), f.slice(0, -3))
+    const slug = f.slice(0, -3)
+    const p = postFrom(readFileSync(join(content, f), 'utf8'), slug)
+    if (slug in WITH_SLIDES) {
+      // Every slide's file is in public and reads as 1080 x 1350; the card picture is the post's own second slide.
+      const filed = withSlideFiles(p, join(root, 'public'))
+      assert.equal(filed.slides!.length, WITH_SLIDES[slug], f)
+      filed.slides!.forEach((s, i) => {
+        assert.equal(s.src, `/research/img/research-roundup-${slug.slice(0, 10)}-${String(i + 1).padStart(2, '0')}.jpg`, `${f} slide ${i + 1}`)
+        assert.deepEqual([s.width, s.height], [1080, 1350], `${f} slide ${i + 1}`)
+        assert.ok(s.alt.length > 10 && !s.alt.startsWith('Slide '), `${f} slide ${i + 1}: its own words`)
+      })
+      assert.equal(p.image, `research-roundup-${slug.slice(0, 10)}-02.jpg`, f)
+      assert.ok(typeof p.hook === 'string' && p.hook.length > 0, f)
+      seen[slug] = filed.slides!.length
+      continue
+    }
     assert.equal('slides' in p || 'hook' in p, false, f)
     assert.equal(withSlideFiles(p, '/nowhere'), p, 'no slides: the post untouched')
   }
+  assert.deepEqual(seen, WITH_SLIDES, 'these three and no other')
   // The list shows "5 slides" beside a post that has them, and nothing beside one that hasn't.
   assert.match(read('app', 'research', 'page.tsx'), /\{p\.slides && <span>\{copy\.slidesCount\.replace\('\{n\}', String\(p\.slides\.length\)\)\}<\/span>\}/)
   assert.equal(copy.slidesCount.replace('{n}', '5'), '5 slides')
