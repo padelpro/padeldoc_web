@@ -52,17 +52,19 @@ test('the 23 Nov roundup: the new title and kicker, slug, date and summary as Ke
   assert.ok(!feed.includes('Padel Research Roundup: 23 November 2026'))
 })
 
-test('latest.json: names the 23 Nov post; the TUD post (25 Jun 2026, added on 24 Nov) never takes it', () => {
+// PUB1 (Kevin 16 Dec 2026): three roundups published at once; the newest is 14 December.
+test('latest.json: names the 14 Dec post; the TUD post (25 Jun 2026, added on 24 Nov) never takes it', () => {
   // The real content folder, the TUD post in it (blog-titles-2, Kevin 24 Nov 2026): no stand-in.
   const posts = loadPosts({ dir: CONTENT, drafts: false })
   const tud = posts.find((p) => p.slug === '2026-06-25-irish-padel-1000-rallies')
   assert.ok(tud, 'the TUD post is in content/research')
   assert.equal(tud.date, '2026-06-25')
   const now = latestJson(posts)!
-  assert.equal(now.slug, '2026-11-23-research-roundup')
-  assert.equal(now.title, 'Is stretching before padel a waste of time?')
+  assert.equal(now.slug, '2026-12-14-research-roundup')
+  assert.equal(now.title, 'Does the score change who wins the point?')
   assert.deepEqual(Object.keys(now).sort(), ['date', 'slug', 'summary', 'title'], 'no kicker in latest.json')
-  assert.equal(posts[0].slug, '2026-11-23-research-roundup', 'first on /research too')
+  assert.equal(posts[0].slug, '2026-12-14-research-roundup', 'first on /research too')
+  assert.deepEqual(posts.slice(0, 4).map((p) => p.date), ['2026-12-14', '2026-12-07', '2026-11-30', '2026-11-23'], 'newest first')
   assert.equal(posts[posts.length - 1].slug, tud.slug, 'the oldest, so last on /research')
 })
 
