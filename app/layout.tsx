@@ -142,7 +142,7 @@ export const metadata: Metadata = {
     default: 'Padel Doc: free padel tools',
   },
   description:
-    'Free padel tools. Track matches, run Americanos, analyse video, set racket balance and plan tactics. No account needed.',
+    'Free padel tools. Track matches, run Americanos, analyse video, set racket balance and plan tactics. Free to sign up.',
   alternates: { canonical: '/' },
   icons: {
     icon: [

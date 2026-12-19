@@ -13,6 +13,9 @@ export type Tool = {
   notes?: string[]
   // The tool page's main button and the line next to it, when "Open the <name>" / "Free, no account needed" don't fit.
   cta?: { label: string; note: string }
+  // The tool needs an account (padel-coach-src TW19, Kevin 18 Dec 2026: a sign-in wall on the Tracker, Tagger and
+  // Analyser): the line next to the button says "Free to sign up." instead of "Free, no account needed."
+  account?: boolean
   // A second link under the button, e.g. for people already set up.
   signIn?: { label: string; href: string }
 }
@@ -44,6 +47,7 @@ export const tools: Tool[] = [
     ],
     who: ['play', 'coach'],
     laptop: true,
+    account: true,
   },
   {
     slug: 'tracker',
@@ -63,6 +67,7 @@ export const tools: Tool[] = [
       "You can share a live link so others follow the score.",
     ],
     who: ['play', 'coach'],
+    account: true,
   },
   {
     slug: 'analyse',
@@ -83,6 +88,7 @@ export const tools: Tool[] = [
       "Pose estimation is coming soon.",
     ],
     who: ['play', 'coach'],
+    account: true,
   },
   {
     slug: 'tactics',

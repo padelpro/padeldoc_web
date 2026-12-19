@@ -5,6 +5,19 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
+# The Technique Analyser lives at /analyse (padel-coach-src TW19, Kevin 18 Dec 2026): /analyser, and anything under it,
+# moves there for good (301). Netlify passes the query string on unchanged. app/redirects.test.ts pins these two rules.
+[[redirects]]
+  from = "/analyser"
+  to = "/analyse"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/analyser/*"
+  to = "/analyse/:splat"
+  status = 301
+  force = true
+
 # Viewer routes: serve the SPA tool for any share code. These edge rewrites (status 200) are
 # evaluated before the Next handler, so they reliably serve the static tool HTML — Next's
 # rewrites() 404 for a dynamic source pointing at a static file on this runtime (see next.config.ts).
