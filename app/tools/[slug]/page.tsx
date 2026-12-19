@@ -41,7 +41,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             <span className={t.laptop ? 'hidden sm:inline-flex' : 'inline-flex'}>
               <a href={t.href} className={`${BTN_PRIMARY} ${BTN_BIG}`}>{open}</a>
             </span>
-            <span className="text-sm text-muted">{t.cta ? t.cta.note : 'Free, no account needed.'}</span>
+            <span className="text-sm text-muted">{t.cta ? t.cta.note : t.account ? 'Free to sign up.' : 'Free, no account needed.'}</span>
           </div>
           {t.signIn && (
             <a href={t.signIn.href} className={`mt-3 text-sm ${LINK_TAP}`}>{t.signIn.label}</a>
