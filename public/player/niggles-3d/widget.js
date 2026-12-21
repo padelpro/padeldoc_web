@@ -35,9 +35,11 @@ function wireSelection(){
   notify('Name removed. Your pin is unchanged.')
  }
 }
+var saveState=()=>{}   // set by the open form (formPanel); var, so identify.js can call window.saveState
 function refreshSelection(){
  const card=$('#playerSelection')
  if(card){card.innerHTML=selectionCard(selected);wireSelection()}
+ saveState()
 }
 function notify(msg,another=false){
  const t=$('#toast')
@@ -203,7 +205,7 @@ function formPanel(){
  (!isUpdate?'<label class="form">When did it start?<input type="date" id="start" value="'+d.start+'" max="'+d.time.slice(0,10)+'" required></label>':'')+
  '<label class="form">What makes it worse?<input type="text" maxlength="160" id="trigger" placeholder="e.g. Hitting a volley" value="'+esc(d.trigger)+'"></label>'+
  '<label class="form">Private note (optional)<input type="text" id="note" maxlength="240" placeholder="Only in Player view" value="'+esc(d.note)+'"></label>'+
- '<button class="primary wide" type="submit">'+ic('Check')+(isUpdate?'Save check-in':'Save niggle')+'</button>'+
+ '<button class="primary wide" type="submit" id="saveEntry" aria-describedby="saveWhy">'+ic('Check')+(isUpdate?'Save check-in':'Save niggle')+'</button><span id="saveWhy" class="sr"></span>'+
  (isUpdate?'<button type="button" class="textbutton wide" id="resolve">Mark as resolved</button>':'')+'</form>'
  wireSelection()
  $('#cancel').type='button';$('#cancel').onclick=()=>home()
@@ -216,16 +218,31 @@ function formPanel(){
   selected.pain=d.pain
   schedule()
  }
- $('#pain').oninput=updatePain;updatePain()
+ // Save only when something changed (N3D4, CHANGES.md item 8). A new niggle is all new. A check-in on a day with none
+ // yet is new too: the day gets its score. With a check-in already saved today, Save is quiet (a grey outline,
+ // aria-disabled with its reason, and it does nothing) until the score, the pin, the name, the time or a note
+ // differs from that check-in; moving them back makes it quiet again.
+ const time0=d.time,was=isUpdate?last(current):null,today=was&&was.time.slice(0,10)===stamp().slice(0,10)
+ const same=(a,b)=>(a.spot||'')===(b.spot||'')&&JSON.stringify(a.point||null)===JSON.stringify(b.point||null)&&(a.structure?.layer||'')===(b.structure?.layer||'')&&(a.structure?.id||0)===(b.structure?.id||0)
+ const differs=()=>!today||d.pain!==was.pain||d.time!==time0||d.trigger.trim()!==(was.trigger||'')||!!d.note.trim()||!same(selected,was)||!!(inspected&&canPinHere())
+ saveState=()=>{
+  const b=$('#saveEntry');if(!b)return
+  const on=differs()
+  b.setAttribute('aria-disabled',String(!on));$('#saveWhy').textContent=on?'':'Nothing to save yet. Change the score, the pin, the time or a note first.'
+ }
+ $('#pain').oninput=()=>{updatePain();saveState()};updatePain()
  for(const k of ['time','start','trigger','note'])if($('#'+k))$('#'+k).oninput=e=>{
    d[k]=e.target.value;if(k==="time")schedule()
    if(k==='time'&&$('#start')){
     $('#start').max=d.time.slice(0,10)
     if(d.start>$('#start').max)d.start=$('#start').value=$('#start').max
    }
+   saveState()
  }
+ saveState()
  $('#entry').onsubmit=e=>{
    e.preventDefault()
+   if(!differs())return
    if(isUpdate&&d.time.slice(0,10)<current.start)return notify('Choose a time on or after the niggle started.')
    if(inspected&&canPinHere())return confirmPendingPin(()=>$('#entry').requestSubmit())
    const log={...selected,structure:readStructure(selected.structure,selected.id,selected.point),pain:d.pain,time:d.time,trigger:d.trigger.trim(),note:d.note.trim()}

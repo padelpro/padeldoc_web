@@ -13,6 +13,7 @@ function clearInspection(){
  inspected=surfaceHit=null;matchesAtPoint=[]
 }
 function updateInspector(){
+ window.saveState?.()
  const on=layerOn()&&!list
  $('#ident').hidden=!on
  $('#viewer').classList.toggle('exploring',on)

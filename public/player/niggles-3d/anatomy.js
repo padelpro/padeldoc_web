@@ -90,7 +90,7 @@ function renderLayers(w,h,cam,isolate){
    const depth=model.z,bz=bones.z
    for(let i=0;i<px.length;i++){
     const skin=px[i]
-    if(!skin)continue
+    if(!skin||model.hit[i]<0)continue
     const d=depth[i]-bz[i],bone=boneFrame[i]
     if(!bone||d>26){
       px[i]=(skin&0xffffff)|((255*(muscles?.65:.31))<<24)

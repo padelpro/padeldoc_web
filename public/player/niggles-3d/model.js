@@ -142,18 +142,25 @@ class Surface {
      l[i]=Math.max(0,Math.min(1,.32+.44*a+.16*nz+.1*Math.abs(nx)+.13*Math.max(0,k)**6+.12*(1-nz)**4-.0029*ao[i]))
    }
    const focus=Math.abs(active),spid=spot?this.names.get(spot):0,sign=active>0?1:-1
+   // The close-up fades the rest of the body instead of cutting it away (N3D4, CHANGES.md item 6). The skin only:
+   // a triangle the close-up used to skip is drawn faint into its own depth buffer (fz), never into z or hit, and
+   // never over a pixel the area has drawn. The bones keep the cut.
+   const fade=isolate&&!bone,fz=fade?(this.fz?.length===w*h?this.fz:(this.fz=new Float32Array(w*h))):null
+   if(fz)fz.fill(-1e5)
    for(let i=0;i<m;i++){
      const id=ids[i],r=Math.abs(id)
+     let cut=false
      if(isolate){
-       if(focus>=10&&(id*sign<=0||r<9)||focus>=3&&focus<=5&&r>=3&&r<=5&&id*sign<0)continue
-       if(focus>=4&&focus<=5){
-         if(r<3||r>5)continue
-         if(r===3){
+       if(focus>=10&&(id*sign<=0||r<9)||focus>=3&&focus<=5&&r>=3&&r<=5&&id*sign<0)cut=true
+       else if(focus>=4&&focus<=5){
+         if(r<3||r>5)cut=true
+         else if(r===3){
            const v=t[3*i]*3
-           if(Math.abs(p[v])<center(p[v+1],this.f)-6.4)continue
+           if(Math.abs(p[v])<center(p[v+1],this.f)-6.4)cut=true
          }
        }
-       if((focus<3||focus>=6&&focus<=9)&&(r==4||r==5))continue
+       if(!cut&&(focus<3||focus>=6&&focus<=9)&&(r==4||r==5))cut=true
+       if(cut&&!fade)continue
      }
      let a=t[i*3],b=t[i*3+1],c=t[i*3+2],x1=q[a*3],x2=q[b*3],x3=q[c*3]
      if(x1<0&&x2<0&&x3<0 || x1>w&&x2>w&&x3>w)continue
@@ -178,6 +185,12 @@ class Surface {
        for(let x=minx;x<=maxx;x++,j++,k+=dx,g+=dy){
          if(k<-.00001||g<-.00001||k+g>1.00001)continue
          let z=z1+uz*k+vz*g
+         if(cut){
+           if(hit[j]>=0||z<=fz[j])continue
+           fz[j]=z
+           let br=v+ul*k+vl*g
+           pix[j]=0x47000000|((128+112*br)<<16)|((104+132*br)<<8)|(85+144*br);continue
+         }
          if(z<=depth[j])continue
          depth[j]=z;hit[j]=i
          let br=v+ul*k+vl*g

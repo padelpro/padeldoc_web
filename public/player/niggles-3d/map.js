@@ -106,6 +106,10 @@ function fly(to,instant=false){
  }
  anim=requestAnimationFrame(run)
 }
+// The whole body's tilt, drag and arrow keys: 60 degrees either way (N3D4; .63 as supplied). A close-up keeps its 1.55.
+const TILT=1.05
+// Is the camera on the opening view (full, below)? Reset shows only when it is not.
+function opening(c){return c.zoom<=1.001&&Math.abs(c.pitch-.065)<.004&&Math.cos(c.yaw)>.99999&&Math.abs(c.center[0])<.05&&Math.abs(c.center[1]-90)<.05&&Math.abs(c.center[2])<.05}
 function full(instant=false){fly({center:[0,90,0],pitch:.065,yaw:0,zoom:1},instant)}
 function resetCam(instant=false){study=null;if(selected)fly(focusCamera(selected),instant);else full(instant)}
 function schedule(){
@@ -141,6 +145,9 @@ function draw(quick=false){
  if(role==='coach'){for(let el of [$('#sideA'),$('#sideB')])el.textContent=el.textContent.replace('Your','Player’s')}
  $('#minus').disabled=camera.zoom<=1.001
  $('#plus').disabled=camera.zoom>=9.999
+ const near=isolate?Math.abs(visibleFocus):0
+ $('#soleView').hidden=near!==18||Math.abs(focusId)!==18;$('#topView').hidden=near!==2
+ $('#resetView').hidden=opening(camera)
  markers(quick)
 }
 function colour(pain){return pain>=6?'#de4544':'#e8970b'}
@@ -288,7 +295,7 @@ canvas.onpointermove=e=>{
    g.moved=true
    if((e.shiftKey||Math.abs(dy)>Math.abs(dx)*1.4)&&g.cam.zoom>1&&!focusId){
      camera={...g.cam,center:[g.cam.center[0],clamp(g.cam.center[1]+dy/scale,0,180),g.cam.center[2]]}
-   }else camera={...g.cam,yaw:g.cam.yaw+dx*5/width,pitch:clamp(g.cam.pitch+dy*3/height,focusId?-1.55:-.63,focusId?1.55:.63)}
+   }else camera={...g.cam,yaw:g.cam.yaw+dx*5/width,pitch:clamp(g.cam.pitch+dy*3/height,focusId?-1.55:-TILT,focusId?1.55:TILT)}
  }
  schedule()
 }
@@ -315,11 +322,18 @@ $('#front').onclick=()=>fly({...camera,yaw:0,pitch:.065})
 $('#back').onclick=()=>fly({...camera,yaw:Math.PI,pitch:.065})
 $('#plus').onclick=()=>zoom(1.45);$('#minus').onclick=()=>zoom(1/1.45)
 $('#fit').onclick=()=>resetCam()
+// N3D4 (CHANGES.md item 7). Sole: the camera straight up at the sole, in a close-up of a foot. Top: straight down on
+// the head, in a close-up of the neck (the head is not one of the 17 areas). Reset: the opening view, out of any
+// close-up; the layers, the figure, the pins and an entry being made all stay.
+$('#soleView').onclick=()=>fly({...camera,center:[10.8*Math.sign(focusId),3,7],pitch:-1.52,yaw:0,zoom:5})
+$('#topView').onclick=()=>fly({...camera,center:[0,166,0],pitch:1.52,yaw:0,zoom:4.1})
+$('#resetView').onclick=()=>{study=null;full();canvas.focus({preventScroll:true})}
 canvas.onkeydown=e=>{
- let a={ArrowLeft:'prev',ArrowRight:'next','+':'plus','=':'plus','-':'minus',Home:'fit'}[e.key]
+ let a={ArrowLeft:'prev',ArrowRight:'next','+':'plus','=':'plus','-':'minus',Home:'resetView'}[e.key]
  if(a){e.preventDefault();$('#'+a).click()}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-  e.preventDefault();fly({...camera,pitch:clamp(camera.pitch+(e.key==='ArrowUp'?.25:-.25),-1.54,1.54)})
+  const most=focusId?1.54:TILT
+  e.preventDefault();fly({...camera,pitch:clamp(camera.pitch+(e.key==='ArrowUp'?.25:-.25),-most,most)})
  }
 }
 new ResizeObserver(schedule).observe(field)
