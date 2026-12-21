@@ -96,7 +96,8 @@ type FooterLink = { name: string; href: string; hidden?: boolean }
 // other page this one with a black line): the launch footer's look, navy with navy-muted words (9.0:1), the same in
 // light and dark. The free tools on one side (the launch copy's four and All tools: on a phone the header has no Tools
 // link); then Research, About, Privacy, Cookies and the email. Terms stays out while launch.json marks it hidden (until
-// its page exists); Players, Coaches and Clubs only while the launch page is not the home page. The credit line as it was.
+// its page exists); Players, Coaches and Clubs only while the launch page is not the home page. No credit line (CW4,
+// Kevin 20 Dec 2026: the pages say who built it).
 // top: the gap above it (none on the launch page, whose last band is navy too).
 export function Footer({ top = 'mt-16 sm:mt-24' }: { top?: string } = {}) {
   const shown = (l: FooterLink) => !l.hidden
@@ -123,7 +124,6 @@ export function Footer({ top = 'mt-16 sm:mt-24' }: { top?: string } = {}) {
             <a className={link} href="mailto:hello@padelpro.ie">hello@padelpro.ie</a>
           </div>
         </div>
-        <p data-footer-credit className="mt-3 sm:mt-2 leading-snug">Free padel tools by Dr Kevin O&rsquo;Brien, padel coach and sport scientist.</p>
       </div>
     </footer>
   )

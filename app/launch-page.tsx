@@ -259,7 +259,7 @@ export default function LaunchPage() {
             <WeekPanel />
           </div>
           <div data-perform-cards className="mt-8">
-            <SwipeRow id="perform" hint={copy.swipeAll} names={P.items.map((it) => it.name)}>
+            <SwipeRow id="perform" names={P.items.map((it) => it.name)}>
               {P.items.map((it) => (
                 <li key={it.name} data-perform-item className={`${DASHED} p-5 md:p-6`}>
                   <h3 className="text-xl font-bold leading-snug tracking-tight">{it.name}</h3>
@@ -319,7 +319,6 @@ export default function LaunchPage() {
           <div data-research className="border-t-[3px] border-copper pt-10 md:border-t-0 md:pt-0 md:border-l-[3px] md:pl-8">
             <p className={`${kicker} text-copper-light`}>{AB.research.kicker}</p>
             <h3 className="mt-3 text-[26px] sm:text-[30px] font-bold leading-[1.15] tracking-tight text-balance">{AB.research.title}</h3>
-            <p className="mt-3 text-lg leading-relaxed text-navy-muted">{AB.research.line}</p>
             <a href={AB.research.href} data-research-link className={`${BTN_ON_NAVY} mt-5 min-h-12 px-6 text-[17px]`}>{AB.research.button}</a>
           </div>
         </div>
@@ -338,14 +337,14 @@ export default function LaunchPage() {
 
       {/* What you can stop paying for (WS2): four boxes, the last drawn as coming soon (a dashed line and grey words),
           then the total, its figures from the Prices block's coaches card (valueTotal). HP1: sand; two by two from md,
-          one row you swipe on a phone, with its hint and dots. */}
+          one row you swipe on a phone, with its dots (no hint line since CW4). */}
       <section id="stop-paying" data-band="value" aria-labelledby="value-title" className={`${BAND.sand.ground} ${pad} scroll-mt-16`}>
         <div className={wrap}>
           <p className={`${kicker} ${BAND.sand.kicker}`}>{V.kicker}</p>
           <h2 id="value-title" className={h2}>{V.title}</h2>
           <span aria-hidden="true" className={`${rule} bg-copper`} />
           <div data-value-boxes className="mt-7">
-            <SwipeRow id="value" hint={copy.swipeAll} names={V.boxes.map((x) => x.name)}>
+            <SwipeRow id="value" names={V.boxes.map((x) => x.name)}>
               {V.boxes.map((x) => (
                 <li key={x.name} data-value-box={(x as { soon?: boolean }).soon ? 'soon' : 'live'}
                   className={(x as { soon?: boolean }).soon ? `${DASHED} p-5 md:p-6` : 'border-2 border-lp-line p-5 md:p-6'}>

@@ -11,7 +11,7 @@ import { BTN_PRIMARY, BTN_SECONDARY } from './ui'
 // else (globals.css .sw-swipe), each card 77% of the screen (280 to 340 px) and snapping to the middle, so the next one
 // always peeks in; Players, Coaches, Clubs, opening on Coaches. Three dots under it say which card is in view and go to
 // one; they are worked from the scroll position, never from touch events. The row's own bar is hidden and the page
-// never scrolls sideways.
+// never scrolls sideways. No line over the row (CW4, Kevin 20 Dec 2026: the peeking card and the dots say it swipes).
 // The coaches' card: the later price struck through before the founding price at every width, with the same said in
 // words for a screen reader (a strike alone is no cue), and the card's own "After the first 100" line always on the
 // same screen as it. On a phone it is the navy card with the copper button; Players and Clubs stay white, and Players
@@ -56,8 +56,7 @@ export default function PriceCards() {
 
   return (
     <>
-      <p data-price-swipe className="md:hidden mt-6 text-base text-lp-muted">{P.swipe}</p>
-      <ul ref={row} data-price-row className="sw-swipe relative mt-4 md:mt-10 md:grid md:gap-6 md:grid-cols-3">
+      <ul ref={row} data-price-row className="sw-swipe relative mt-6 md:mt-10 md:grid md:gap-6 md:grid-cols-3">
         {CARDS.map((c) => {
           const navy = c.id === 'coaches'   // a phone only: from md up every card is white, as it was
           return (

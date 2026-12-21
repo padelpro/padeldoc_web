@@ -17,7 +17,7 @@
   ],
   "hero": {
     "category": "The padel platform for coaches and their players",
-    "line": "Your matches, clips and plans in one place, shared with your coach.",
+    "line": "Your matches, clips and plans, shared with your coach.",
     "photoAlt": "Two padel players on an indoor blue court, one low at the net for a volley and her partner ready behind her"
   },
   "card": {
@@ -44,7 +44,7 @@
       "id": "during",
       "kicker": "Analyse - Tracker",
       "title": "Score it on your phone or your watch.",
-      "line": "Track points, track winners and errors, or just play free and track your effort.",
+      "line": "Track points, winners and errors, or just your effort.",
       "beta": { "tag": "Beta", "line": "Watch tracking. In beta on selected watches." },
       "shots": [
         { "src": "/images/launch/tracker-phone.webp", "width": 780, "height": 1688, "phone": true, "alt": "The Match Tracker on a phone: the live score and the points played so far" },
@@ -55,14 +55,14 @@
       "id": "afterwards",
       "kicker": "Analyse - Tagger",
       "title": "Tag the video. See the key factors behind every point.",
-      "line": "Winners, errors and serves, each tied to the moment in the video. Tap through your winners, or errors by shot type.",
+      "line": "Winners, errors and serves, each tied to its moment in the video.",
       "list": [
         "Tag from YouTube or your own video.",
-        "Custom tagging templates, built your way.",
+        "Your own tagging templates.",
         "Filter any moment and play the clips back to back.",
         "A coach report and a link for your player."
       ],
-      "note": { "label": "Playing someone new?", "line": "Got a match of theirs on YouTube? Tag it and find their strengths and weaknesses before you play them." },
+      "note": { "label": "Playing someone new?", "line": "Tag their match on YouTube and see their strengths and weaknesses first." },
       "photo": "tagging-laptop",
       "photoAlt": "A coach reviewing match video on a laptop courtside",
       "shots": [
@@ -73,7 +73,7 @@
       "id": "any-shot",
       "kicker": "Develop",
       "title": "Technical analysis of strokes.\nFrame by frame.",
-      "line": "Slow it down, annotate, measure, compare and share. Coach to player, player to coach.",
+      "line": "Slow it down, annotate, measure, compare and share.",
       "shots": [
         { "src": "/images/launch/analyser.webp", "small": "/images/launch/analyser-1280.webp", "width": 1600, "height": 1000, "alt": "The Technique Analyser: a player's pose drawn over the video with the angles at his elbow, hip and knee" }
       ]
@@ -82,9 +82,9 @@
       "id": "for-coaches",
       "kicker": "Connect",
       "title": "Show your players they're getting better.",
-      "line": "Every lesson note, match review and clip you send to a player is there for you both. A month in, they can scroll back and see what you worked on, what changed and what's next.",
+      "line": "Every lesson note, match review and clip you send a player is there for you both.",
       "more": [
-        "When a player asks \"am I improving?\", you've got the matches and the numbers to answer them. That gets you better buy-in from your players.",
+        "When a player asks \"am I improving?\", you've got the matches and the numbers to answer.",
         "Link as many players as you coach. Each one only sees their own page."
       ],
       "quote": "\"Fail to prepare, prepare to fail.\"",
@@ -114,7 +114,7 @@
     "id": "for-players",
     "kicker": "For players",
     "title": "Free for players with a coach.",
-    "line": "Go through your matches and strokes with your coach(es), see what you're good at and what to work on next. Your clips, your stats and the notes from your coach(es) stay private on your page. Nothing gets shared without your yes.",
+    "line": "Go through your matches with your coach and see what to work on next. Your clips, your stats and the notes from your coach(es) stay private on your page. Nothing gets shared without your yes.",
     "button": "Sign up free",
     "href": "#sign-up"
   },
@@ -122,11 +122,10 @@
     "_about": "WS2 (Kevin 13 Dec 2026): Who built it on the left, Research on the right (stacked on a phone).",
     "kicker": "Who built it",
     "title": "Built on the court and in the lab.",
-    "line": "Dr Kevin O'Brien is a sport scientist, padel coach and Ireland international. Every tool here started as something he needed with his own players.",
+    "line": "Every tool here started as something he needed with his own players.",
     "research": {
       "kicker": "Research",
       "title": "What the research says about padel, in plain words.",
-      "line": "New every week.",
       "button": "Read the research",
       "href": "/research"
     }
@@ -143,7 +142,6 @@
     ],
     "total": "All here for {later} a month. {founding} for the first 100 coaches."
   },
-  "swipeAll": "Swipe for all four.",
   "samples": {
     "_about": "HP1 (Kevin 15 Dec 2026): the sample labels inside the drawn panels, every one made up, no real person in any. \"demo\" is in every panel's caption bar. \"points\": the last 20 points in order, 1 won and 0 lost; the page counts them for the \"12 / 8\" beside \"last\". \"page\": the change shown is worked out from then and now. \"label\": what a screen reader is told a drawn panel is.",
     "demo": "Demo",
@@ -209,7 +207,7 @@
   "soon": {
     "label": "Coming soon",
     "names": [
-      { "id": "academy", "name": "Academy", "line": "Run your coaches, groups and players in one place." },
+      { "id": "academy", "name": "Academy", "line": "Run your coaches, groups and players." },
       { "id": "community", "name": "Community", "line": "Groups and a feed for your club and your players." }
     ],
     "open": "Tell me",
@@ -225,8 +223,7 @@
   },
   "prices": {
     "title": "Prices",
-    "_phone": "SW1 (Kevin 4 Dec 2026). On a phone the three cards are one row you swipe: \"swipe\" is the line over it, \"show\" a dot's name. \"later\" is the coaches' later price, struck through before the founding price at every width, and \"laterSaid\" says it in words for a screen reader. \"phoneButton\" and \"phoneHref\": the players' button, on a phone only. \"get\": the list under the dots, on a phone only.",
-    "swipe": "Swipe for players, coaches and clubs.",
+    "_phone": "SW1 (Kevin 4 Dec 2026). On a phone the three cards are one row you swipe (no line over it since CW4, Kevin 20 Dec 2026): \"show\" is a dot's name. \"later\" is the coaches' later price, struck through before the founding price at every width, and \"laterSaid\" says it in words for a screen reader. \"phoneButton\" and \"phoneHref\": the players' button, on a phone only. \"get\": the list under the dots, on a phone only.",
     "show": "Show the {name} price",
     "cards": [
       { "id": "players", "name": "Players", "big": "Free", "line": "Free with your coach. Free for every player at launch.", "phoneButton": "Sign up free", "phoneHref": "#sign-up" },

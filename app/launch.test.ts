@@ -46,17 +46,17 @@ test('the Beta line: a small tag and Kevin\'s exact words under the scoring line
 test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.deepEqual(copy.hero, {
     category: 'The padel platform for coaches and their players',
-    line: 'Your matches, clips and plans in one place, shared with your coach.',
+    line: 'Your matches, clips and plans, shared with your coach.',
     photoAlt: copy.hero.photoAlt,
   })
   assert.ok(copy.hero.photoAlt.length > 20 && !/image of|photo of/i.test(copy.hero.photoAlt), 'a plain alt that says the scene')
   assert.deepEqual([copy.card.title, copy.card.sub, copy.card.player, copy.card.coach, copy.card.send, copy.card.signin],
     ['Sign up free', 'For players and coaches. No card.', "I'm a player", "I'm a coach", 'Sign up free', 'Already in? Log in'])
   assert.deepEqual(copy.sections.map((s: { id: string; kicker: string; title: string; line: string }) => [s.id, s.kicker, s.title, s.line]), [
-    ['during', 'Analyse - Tracker', 'Score it on your phone or your watch.', 'Track points, track winners and errors, or just play free and track your effort.'],
-    ['afterwards', 'Analyse - Tagger', 'Tag the video. See the key factors behind every point.', 'Winners, errors and serves, each tied to the moment in the video. Tap through your winners, or errors by shot type.'],
-    ['any-shot', 'Develop', 'Technical analysis of strokes.\nFrame by frame.', 'Slow it down, annotate, measure, compare and share. Coach to player, player to coach.'],
-    ['for-coaches', 'Connect', "Show your players they're getting better.", "Every lesson note, match review and clip you send to a player is there for you both. A month in, they can scroll back and see what you worked on, what changed and what's next."],
+    ['during', 'Analyse - Tracker', 'Score it on your phone or your watch.', 'Track points, winners and errors, or just your effort.'],
+    ['afterwards', 'Analyse - Tagger', 'Tag the video. See the key factors behind every point.', 'Winners, errors and serves, each tied to its moment in the video.'],
+    ['any-shot', 'Develop', 'Technical analysis of strokes.\nFrame by frame.', 'Slow it down, annotate, measure, compare and share.'],
+    ['for-coaches', 'Connect', "Show your players they're getting better.", 'Every lesson note, match review and clip you send a player is there for you both.'],
   ])
   for (const s of copy.sections) for (const shot of s.shots) {
     assert.ok(shot.alt && shot.width > 0 && shot.height > 0, shot.src)
@@ -65,7 +65,7 @@ test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.equal(copy.credit, "Built by Dr Kevin O'Brien, sport scientist, padel coach and Ireland international.")
   // LP2 (Kevin 1 Dec 2026): Coming soon as three cards, each with Tell me, then "✓ We'll email you".
   assert.deepEqual(copy.soon.names.map((n: { line: string }) => n.line), [
-    'Run your coaches, groups and players in one place.',
+    'Run your coaches, groups and players.',
     'Groups and a feed for your club and your players.',
   ])
   assert.deepEqual([copy.soon.open, copy.soon.send, copy.soon.tick, copy.soon.said], ['Tell me', 'Tell me', '✓', "We'll email you"])
@@ -588,9 +588,11 @@ test('SW1: the three price cards are one row you swipe on a phone: Players, Coac
   const { OPEN_ON, centreLeft, nearestCard } = await import('./phone.ts')
   assert.deepEqual(copy.prices.cards.map((c: { id: string }) => c.id), ['players', 'coaches', 'clubs'])
   assert.equal(copy.prices.cards[OPEN_ON].id, 'coaches')
-  assert.equal(copy.prices.swipe, 'Swipe for players, coaches and clubs.')
+  // CW4 (Kevin 20 Dec 2026): no line over the row; the peeking card and the dots say it swipes.
+  assert.ok(!('swipe' in copy.prices))
   const cards = code('./launch-prices.tsx')
-  assert.match(cards, /<p data-price-swipe className="md:hidden [^"]*">\{P\.swipe\}<\/p>\s*<ul ref=\{row\} data-price-row className="sw-swipe relative mt-4 md:mt-10 md:grid md:gap-6 md:grid-cols-3">/)
+  assert.ok(!cards.includes('data-price-swipe'))
+  assert.match(cards, /<>\s*<ul ref=\{row\} data-price-row className="sw-swipe relative mt-6 md:mt-10 md:grid md:gap-6 md:grid-cols-3">/)
   assert.match(read('./launch-page.tsx'), /<PriceCards \/>/)
   // CSS scroll-snap and nothing else: below md only, 77% of the screen (280 to 340 px), 12 px between, each card to
   // the middle, the row's own bar hidden.
@@ -732,7 +734,7 @@ test('SW1: every new word is in the copy files, with no em dashes and no spaced 
   // The site shows the euro sign, as LP2's copy does.
   assert.ok(!/EUR/.test(words) && words.includes('€29') && words.includes('€10 a month'))
   // The components draw the copy's words and hold none: each new one is read from the copy.
-  for (const [f, uses] of [['./site-menu.tsx', ['H.menu', 'H.close', 'H.signup', 'H.login', 'H.built', 'r.label']], ['./launch-prices.tsx', ['P.swipe', 'P.show', 'c.later', 'c.laterSaid', 'c.phoneButton']],
+  for (const [f, uses] of [['./site-menu.tsx', ['H.menu', 'H.close', 'H.signup', 'H.login', 'H.built', 'r.label']], ['./launch-prices.tsx', ['P.show', 'c.later', 'c.laterSaid', 'c.phoneButton']],
     ['./launch-sticky.tsx', ['S.button', 'S.line']], ['./launch-page.tsx', ['GET.label', 'GET.bold', 'GET.lines']]] as const) {
     for (const u of uses) assert.ok(code(f).includes(u), `${f}: ${u}`)
   }
@@ -744,10 +746,10 @@ test('WS2: the new sections\' words, exactly as the brief has them', () => {
   assert.deepEqual(copy.pillars.links.map((l: { name: string; line: string }) => [l.name, l.line]), [
     ['Analyse', 'See every point.'], ['Develop', 'Fix the technique.'], ['Perform', 'Train for padel.'], ['Connect', 'Coach between lessons.']])
   const byId = Object.fromEntries(copy.sections.map((s: { id: string }) => [s.id, s]))
-  assert.deepEqual(byId.afterwards.list, ['Tag from YouTube or your own video.', 'Custom tagging templates, built your way.',
+  assert.deepEqual(byId.afterwards.list, ['Tag from YouTube or your own video.', 'Your own tagging templates.',
     'Filter any moment and play the clips back to back.', 'A coach report and a link for your player.'])
-  assert.deepEqual(byId.afterwards.note, { label: 'Playing someone new?', line: 'Got a match of theirs on YouTube? Tag it and find their strengths and weaknesses before you play them.' })
-  assert.deepEqual(byId['for-coaches'].more, ["When a player asks \"am I improving?\", you've got the matches and the numbers to answer them. That gets you better buy-in from your players.",
+  assert.deepEqual(byId.afterwards.note, { label: 'Playing someone new?', line: 'Tag their match on YouTube and see their strengths and weaknesses first.' })
+  assert.deepEqual(byId['for-coaches'].more, ["When a player asks \"am I improving?\", you've got the matches and the numbers to answer.",
     'Link as many players as you coach. Each one only sees their own page.'])
   assert.equal(byId['for-coaches'].quote, '"Fail to prepare, prepare to fail."')
   assert.deepEqual([copy.perform.kicker, copy.perform.tag, copy.perform.title], ['Perform', 'Coming soon', 'Train for padel, with your coach watching.'])
@@ -756,9 +758,11 @@ test('WS2: the new sections\' words, exactly as the brief has them', () => {
     ['Goal setting', 'Goals you set with your coach, and the steps to get there.'], ['Wellness tracking', 'Sleep, soreness and how you feel, so training fits the day.']])
   assert.deepEqual([copy.players.kicker, copy.players.title, copy.players.button, copy.players.href], ['For players', 'Free for players with a coach.', 'Sign up free', '#sign-up'])
   // PV2b h (Kevin 13 Dec 2026): the player has the final say on every share.
-  assert.equal(copy.players.line, "Go through your matches and strokes with your coach(es), see what you're good at and what to work on next. Your clips, your stats and the notes from your coach(es) stay private on your page. Nothing gets shared without your yes.")
-  assert.deepEqual([copy.about.kicker, copy.about.title, copy.about.research.kicker, copy.about.research.title, copy.about.research.line, copy.about.research.button, copy.about.research.href],
-    ['Who built it', 'Built on the court and in the lab.', 'Research', 'What the research says about padel, in plain words.', 'New every week.', 'Read the research', '/research'])
+  // CW4 (Kevin 20 Dec 2026): the first sentence shorter; the two privacy sentences word for word.
+  assert.equal(copy.players.line, "Go through your matches with your coach and see what to work on next. Your clips, your stats and the notes from your coach(es) stay private on your page. Nothing gets shared without your yes.")
+  assert.deepEqual([copy.about.kicker, copy.about.title, copy.about.line, copy.about.research.kicker, copy.about.research.title, copy.about.research.button, copy.about.research.href],
+    ['Who built it', 'Built on the court and in the lab.', 'Every tool here started as something he needed with his own players.', 'Research', 'What the research says about padel, in plain words.', 'Read the research', '/research'])
+  assert.ok(!('line' in copy.about.research) && !pageSrc().includes('AB.research.line'))
   assert.deepEqual(copy.value.boxes.map((b: { name: string; line: string; soon?: boolean }) => [b.name, b.line, !!b.soon]), [
     ['A video analysis app', 'Analyser and Tagger do it here.', false], ['A match stats app', 'Score on your phone or your watch.', false],
     ['Notes, clips and plans spread over WhatsApp', 'One page per player, shared with them.', false], ['A gym programming app', 'Coming soon.', true]])
@@ -825,8 +829,8 @@ const pageSrc = () => code('./launch-page.tsx')
 const panelSrc = () => code('./launch-panel.tsx')
 
 test('HP1 words: one new line and the drawn panels\' sample labels, all in the copy file, no real person in any', () => {
-  // W1: the one new line, over the two new rows you swipe, on a phone only.
-  assert.equal(copy.swipeAll, 'Swipe for all four.')
+  // W1: the line over the two rows you swipe went in CW4 (Kevin 20 Dec 2026).
+  assert.ok(!('swipeAll' in copy))
   // W2: every sample label under the one key, and DEMO in every panel's caption bar (the one Panel draws it).
   assert.equal(D.demo, 'Demo')
   assert.deepEqual(Object.keys(D).filter((k) => !k.startsWith('_')), ['demo', 'hero', 'score', 'tags', 'pose', 'week', 'page'])
@@ -954,7 +958,7 @@ test('HP1 items 4 and 5: the Tagger and Analyser screenshots in panels, zoomed o
 test('HP1 item 6: Perform: Tell me under the heading, a dashed sample week of seven days, three boxes, four dashed cards', () => {
   const src = pageSrc(), panel = panelSrc()
   const band = src.slice(src.indexOf('data-band="perform"'), src.indexOf('data-band="copper"'))
-  const order = ['{P.kicker}', '{P.tag}', '{P.title}', '<TellMe id={P.tell.id as \'training\'}', '<WeekPanel />', '<SwipeRow id="perform" hint={copy.swipeAll}', 'data-perform-item']
+  const order = ['{P.kicker}', '{P.tag}', '{P.title}', '<TellMe id={P.tell.id as \'training\'}', '<WeekPanel />', '<SwipeRow id="perform" names=', 'data-perform-item']
   for (let i = 1; i < order.length; i++) assert.ok(band.indexOf(order[i - 1]) > 0 && band.indexOf(order[i - 1]) < band.indexOf(order[i]), `${order[i - 1]} before ${order[i]}`)
   assert.deepEqual(D.week.days.map((d: { day: string; does: string[] }) => [d.day, d.does.join('+')]),
     [['M', 'gym'], ['T', 'court'], ['W', 'rest'], ['T', 'gym+court'], ['F', 'rest'], ['S', 'match'], ['S', 'court']])
@@ -1010,31 +1014,31 @@ test('HP1 items 8, 10 and 11: For players has the photo, Coming soon two dashed 
   assert.match(read('./launch-soon.tsx'), /<ul data-soon className=\{`grid gap-4 sm:gap-6 \$\{S\.names\.length === 2 \? 'md:grid-cols-2'/)
   const value = src.slice(src.indexOf('data-band="value"'), src.indexOf('data-band="prices"'))
   assert.match(src, /<section id="stop-paying" data-band="value" aria-labelledby="value-title" className=\{`\$\{BAND\.sand\.ground\} /)
-  assert.ok(value.includes('<SwipeRow id="value" hint={copy.swipeAll}') && value.includes("? `${DASHED} p-5 md:p-6` : 'border-2 border-lp-line p-5 md:p-6'"))
+  assert.ok(value.includes('<SwipeRow id="value" names=') && value.includes("? `${DASHED} p-5 md:p-6` : 'border-2 border-lp-line p-5 md:p-6'"))
   assert.deepEqual(copy.value.boxes.map((b: { soon?: boolean }) => !!b.soon), [false, false, false, true], 'the fourth is the dashed one')
   assert.ok(value.includes("valueTotal(V.total, copy.prices.cards.find((c) => c.id === 'coaches'))"))
 })
 
-test('HP1 the rows you swipe: the price row\'s own way (native scroll, snap, dots from the scroll position), 88% cards, a hint on a phone only', () => {
+test('HP1 the rows you swipe: the price row\'s own way (native scroll, snap, dots from the scroll position), 88% cards, no hint line (CW4)', () => {
   const row = code('./swipe-row.tsx')
   assert.match(row, /^'use client'/)
   assert.ok(!/from ['"](?!react|\.\/)/.test(row), 'no library')
   assert.ok(row.includes("import { nearestCard } from './phone'") && row.includes('setAt(nearestCard('), 'the price row\'s own sum')
   assert.ok(row.includes("r.addEventListener('scroll', onScroll, { passive: true })") && !/touch(start|move|end)|pointer(down|move|up)/i.test(row))
   assert.ok(row.includes("behavior: calm ? 'auto' : 'smooth'") && row.includes("window.matchMedia('(prefers-reduced-motion: reduce)').matches") && !row.includes('scrollIntoView'))
-  // The hint: a phone only. The dots: a phone only, 44 px buttons named for their cards, the current one marked.
-  assert.match(row, /<p data-swipe-hint=\{id\} className="md:hidden [^"]*">\{hint\}<\/p>/)
+  // No hint line (CW4). The dots: a phone only, 44 px buttons named for their cards, the current one marked.
+  assert.ok(!row.includes('data-swipe-hint') && !row.includes('hint'))
   assert.match(row, /<div data-swipe-dots=\{id\} className="md:hidden /)
   assert.match(row, /<button key=\{n\} type="button" data-swipe-dot=\{i\} aria-label=\{n\} aria-current=\{i === at \? 'true' : undefined\} onClick=\{\(\) => show\(i\)\}\s*className="inline-flex h-11 w-11 items-center justify-center /)
   assert.match(row, /<span aria-hidden="true" className=\{i === at \? 'block h-2 w-5 bg-lp-kicker' : 'block h-2 w-2 bg-lp-muted'\} \/>/)
-  assert.match(row, /<ul ref=\{row\} data-swipe-row=\{id\} className="sw-row relative mt-3 md:mt-0 md:grid md:grid-cols-2 md:gap-4">/)
+  assert.match(row, /<ul ref=\{row\} data-swipe-row=\{id\} className="sw-row relative md:grid md:grid-cols-2 md:gap-4">/)
   // Its CSS: below md only, 88% of the page's column, snapping to the start, its own bar hidden.
   const css = read('./globals.css')
   const phone = css.slice(css.indexOf('@media (width < 48rem) {\n  .sw-row'))
   assert.ok(phone.startsWith('@media (width < 48rem)'), 'below md only')
   for (const rule of ['overflow-x: auto;', 'scroll-snap-type: x mandatory;', 'scrollbar-width: none;', '.sw-row::-webkit-scrollbar { display: none; }',
     '.sw-row > li { flex: 0 0 calc((100vw - 2 * var(--sw-edge)) * 0.88); scroll-snap-align: start; }']) assert.ok(phone.includes(rule), rule)
-  // The page has two of them, each with the one hint and its cards' names for the dots; the price row is its own file.
+  // The page has two of them, each with its cards' names for the dots; the price row is its own file.
   const src = pageSrc()
   assert.equal(src.match(/<SwipeRow /g)?.length, 2)
   assert.ok(src.includes('names={P.items.map((it) => it.name)}') && src.includes('names={V.boxes.map((x) => x.name)}'))

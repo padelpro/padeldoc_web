@@ -157,12 +157,12 @@ export const metadata: Metadata = {
     siteName: 'The Padel Doc',
     url: '/',
     images: [
-      { url: '/og.png', width: 1200, height: 630, alt: 'The Padel Doc — free padel tools' },
+      { url: '/og.png', width: 1200, height: 630, alt: 'The Padel Doc: free padel tools' },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    images: [{ url: '/og.png', alt: 'The Padel Doc — free padel tools' }],
+    images: [{ url: '/og.png', alt: 'The Padel Doc: free padel tools' }],
   },
   // The demo build only (demo.thepadeldoc.com, padel-coach-src specs/demo-site-spec.md 9.3): no page in a search engine.
   ...(IS_DEMO ? { robots: { index: false, follow: false } } : {}),

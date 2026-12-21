@@ -31,13 +31,14 @@ test('SP1: every site page is in the one frame (header, page, the one footer) wi
   assert.match(parts, /<SiteHeader back=\{back\} \/>\s*<div className="flex-1">\{children\}<\/div>\s*<Footer \/>/)
 })
 
-test('SP1: the one footer: the free tools, then Research, About, Privacy, Cookies and the email; the credit as it was', () => {
+test('SP1: the one footer: the free tools, then Research, About, Privacy, Cookies and the email; no credit line (CW4)', () => {
   const parts = read('./site-parts.tsx')
   const footer = parts.slice(parts.indexOf('export function Footer'))
-  const order = ['launchCopy.footer.links', 'href="/tools" className={link}>All tools', 'href={research.href}', 'href="/about"', 'legal.map(', 'href="/cookies"', 'href="mailto:hello@padelpro.ie"', 'data-footer-credit']
+  const order = ['launchCopy.footer.links', 'href="/tools" className={link}>All tools', 'href={research.href}', 'href="/about"', 'legal.map(', 'href="/cookies"', 'href="mailto:hello@padelpro.ie"']
   let at = 0
   for (const o of order) { const i = footer.indexOf(o, at); assert.ok(i > 0, o); at = i }
-  assert.ok(footer.includes('Free padel tools by Dr Kevin O&rsquo;Brien, padel coach and sport scientist.'))
+  // CW4 (Kevin 20 Dec 2026): the credit line went; the pages say who built it.
+  assert.ok(!footer.includes('data-footer-credit') && !footer.includes('Free padel tools by'))
   // Players, Coaches and Clubs only while the launch page is not the home page.
   assert.match(footer, /\{!LAUNCH_HOME && <>\s*<a className=\{link\} href="\/players">Players<\/a>/)
   // Every footer link at least 44 px each way.
