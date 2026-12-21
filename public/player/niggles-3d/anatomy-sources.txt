@@ -1,0 +1,29 @@
+THE PADEL DOC • ANATOMY REFERENCE
+
+The model, illustrative geometry, masks and paths are custom. The readings
+below inform terminology and broad relationships. They do not validate this
+model. Structures and groups are selective. Path widths are exaggerated for
+legibility, deep and superficial structures can overlap in projection and
+surfaces are generic. Do not use the map to identify injured tissue.
+
+Bones and muscle terminology
+OpenStax, Anatomy and Physiology 2e, chapters 7, 8 and 11
+https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb
+https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs
+
+Joint and ligament terminology
+https://www.ncbi.nlm.nih.gov/books/NBK570164/
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7509698/
+https://teachmeanatomy.info/upper-limb/joints/wrist-joint/
+https://teachmeanatomy.info/lower-limb/joints/hip-joint/
+https://my.clevelandclinic.org/health/body/21596-knee-ligaments
+https://my.clevelandclinic.org/health/body/21609-ankle-ligament
+
+Tendon terminology
+https://teachmeanatomy.info/encyclopaedia/i/infraspinatus/
+https://teachmeanatomy.info/encyclopaedia/b/biceps-brachii/
+https://teachmeanatomy.info/encyclopaedia/t/triceps-brachii/
+https://handthology.assh.org/chapters/hand-wrist-soft-tissue/tendinopathies
+https://teachmeanatomy.info/encyclopaedia/g/gluteus-medius/
+https://teachmeanatomy.info/lower-limb/bones/patella/
+https://teachmeanatomy.info/lower-limb/muscles/leg/posterior-compartment/

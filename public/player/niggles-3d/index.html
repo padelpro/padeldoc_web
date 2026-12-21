@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10233e"><title>Niggles · The Padel Doc</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script><script defer src="structure.js"></script><script defer src="map.js"></script><script defer src="tendons.js"></script><script defer src="ligaments.js"></script><script defer src="anatomy.js"></script><script defer src="aliases.js"></script><script defer src="identify.js"></script><script defer src="widget.js"></script>
+</head>
+<body><p id="widgetStatus" style="padding:18px">Open the body map from the player or coach page.</p>
+<main class="wrap" hidden>
+<div class="head"><div><h1>Niggles</h1><p id="subtitle">Tap the body to log a niggle or a marker to check in.</p></div>
+<div class="row"><button id="history" class="outline" data-i="History">History</button><button id="new" class="primary" data-i="Plus">Log a niggle</button></div></div>
+<div id="layout">
+<section id="viewer" class="panel" aria-label="Body map">
+<div class="tools">
+<div class="switch" role="group" aria-label="Location selector">
+<button id="mapbtn" data-i="Box" aria-pressed="true">3D map</button><button id="listbtn" data-i="List" aria-pressed="false">List</button></div>
+<button id="whole" class="outline" data-i="Scan" hidden>Whole body</button>
+<button class="outline" id="findStructure" data-i="Search" aria-label="Find an anatomical structure" title="Find an anatomical structure"><span>Find anatomy</span></button>
+<label class="chooser"><span data-i="PersonStanding"></span><select id="figure" aria-label="Figure"><option>Male</option><option>Female</option></select><span data-i="ChevronDown"></span></label>
+</div>
+<div id="model">
+ <div class="layers" role="group" aria-label="Anatomy layers">
+<span class="row" data-i="Layers">Layers</span>
+<button data-layer="muscles" aria-pressed="false"><i data-i="Check"></i>Muscles</button>
+<button data-layer="bones" aria-pressed="false"><i data-i="Check"></i>Bones</button>
+<button data-layer="joints" aria-pressed="false"><i data-i="Check"></i>Joints</button>
+<button data-layer="tendons" aria-pressed="false"><i data-i="Check"></i>Tendons</button>
+<button data-layer="ligaments" aria-pressed="false"><i data-i="Check"></i>Ligaments</button>
+</div>
+<div class="ident" id="ident" hidden>
+<div class="readout" role="status" aria-live="polite"><small id="anatomyKind"></small><b id="anatomyName">Tap to identify a structure</b></div>
+<button id="overlap" hidden aria-label="Show overlapping structures" title="Show overlapping structures"></button>
+<button id="lookCloser" aria-label="Zoom to structure" title="Zoom to structure" data-i="Scan" hidden></button>
+<button id="pinHere" hidden>Pin here</button>
+<button id="layerOff" aria-label="Turn off anatomy layers" title="Turn off anatomy layers" data-i="X"></button>
+</div>
+<div id="field"><div id="compare" hidden>Previous pin</div><div id="floor" hidden></div><canvas id="canvas" tabindex="0" role="img" aria-label="3D body map. Use the arrow keys to rotate, plus and minus to zoom. Select List to choose a location by keyboard."></canvas>
+ <div id="markerLayer"></div><div id="tip" hidden></div>
+ <div id="loading" role="status">Loading body map…</div>
+ <div id="sideA" class="side"></div><div id="sideB" class="side"></div>
+ <div class="rail"><button id="plus" data-i="Plus" aria-label="Zoom in"></button><button id="minus" data-i="Minus" aria-label="Zoom out"></button><button id="fit" data-i="Maximize" aria-label="Fit view"></button></div>
+ </div>
+ <div class="bottom">
+ <div class="row hint" data-i="Rotate3d">Drag to rotate</div>
+ <div class="viewbar"><button id="prev" data-i="RotateCcw" aria-label="Rotate left 45 degrees"></button><button id="front" aria-pressed="true">Front</button><button id="back" aria-pressed="false">Back</button><button id="next" data-i="RotateCw" aria-label="Rotate right 45 degrees"></button></div>
+ <span id="angle"></span>
+ </div>
+</div>
+<div id="regions" hidden></div>
+</section>
+<aside id="panel" aria-live="polite"></aside>
+</div>
+<footer><span class="row" data-i="Info">Illustrative anatomy · Pins mark the surface</span><button id="help" data-i="CircleHelp">Help</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalHeading"><div id="modal"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

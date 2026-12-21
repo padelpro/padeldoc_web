@@ -1,0 +1,287 @@
+[
+  null,
+  {
+    "name": "Lumbar muscles",
+    "side": "L"
+  },
+  {
+    "name": "Lumbar muscles",
+    "side": "R"
+  },
+  {
+    "name": "External oblique",
+    "side": "L"
+  },
+  {
+    "name": "External oblique",
+    "side": "R"
+  },
+  {
+    "name": "Serratus anterior",
+    "side": "L"
+  },
+  {
+    "name": "Serratus anterior",
+    "side": "R"
+  },
+  {
+    "name": "Rectus abdominis",
+    "side": "L"
+  },
+  {
+    "name": "Rectus abdominis",
+    "side": "R"
+  },
+  {
+    "name": "Pectoralis major",
+    "side": "L"
+  },
+  {
+    "name": "Pectoralis major",
+    "side": "R"
+  },
+  {
+    "name": "Lateral neck muscles",
+    "side": "L"
+  },
+  {
+    "name": "Lateral neck muscles",
+    "side": "R"
+  },
+  {
+    "name": "Anterior neck muscles",
+    "side": null
+  },
+  {
+    "name": "Sternocleidomastoid",
+    "side": "L"
+  },
+  {
+    "name": "Sternocleidomastoid",
+    "side": "R"
+  },
+  {
+    "name": "Erector spinae",
+    "side": "L"
+  },
+  {
+    "name": "Erector spinae",
+    "side": "R"
+  },
+  {
+    "name": "Latissimus dorsi",
+    "side": "L"
+  },
+  {
+    "name": "Latissimus dorsi",
+    "side": "R"
+  },
+  {
+    "name": "Infraspinatus",
+    "side": "L"
+  },
+  {
+    "name": "Infraspinatus",
+    "side": "R"
+  },
+  {
+    "name": "Teres muscles",
+    "side": "L"
+  },
+  {
+    "name": "Teres muscles",
+    "side": "R"
+  },
+  {
+    "name": "Trapezius",
+    "side": "L"
+  },
+  {
+    "name": "Trapezius",
+    "side": "R"
+  },
+  {
+    "name": "Gluteus medius",
+    "side": "L"
+  },
+  {
+    "name": "Gluteus medius",
+    "side": "R"
+  },
+  {
+    "name": "Gluteus maximus",
+    "side": "L"
+  },
+  {
+    "name": "Gluteus maximus",
+    "side": "R"
+  },
+  {
+    "name": "Hip adductors",
+    "side": "L"
+  },
+  {
+    "name": "Hip adductors",
+    "side": "R"
+  },
+  {
+    "name": "Vastus medialis",
+    "side": "L"
+  },
+  {
+    "name": "Vastus medialis",
+    "side": "R"
+  },
+  {
+    "name": "Vastus lateralis",
+    "side": "L"
+  },
+  {
+    "name": "Vastus lateralis",
+    "side": "R"
+  },
+  {
+    "name": "Rectus femoris",
+    "side": "L"
+  },
+  {
+    "name": "Rectus femoris",
+    "side": "R"
+  },
+  {
+    "name": "Sartorius",
+    "side": "L"
+  },
+  {
+    "name": "Sartorius",
+    "side": "R"
+  },
+  {
+    "name": "Tensor fasciae latae",
+    "side": "L"
+  },
+  {
+    "name": "Tensor fasciae latae",
+    "side": "R"
+  },
+  {
+    "name": "Biceps femoris",
+    "side": "L"
+  },
+  {
+    "name": "Biceps femoris",
+    "side": "R"
+  },
+  {
+    "name": "Medial hamstrings",
+    "side": "L"
+  },
+  {
+    "name": "Medial hamstrings",
+    "side": "R"
+  },
+  {
+    "name": "Medial calf muscles",
+    "side": "L"
+  },
+  {
+    "name": "Medial calf muscles",
+    "side": "R"
+  },
+  {
+    "name": "Tibialis anterior",
+    "side": "L"
+  },
+  {
+    "name": "Tibialis anterior",
+    "side": "R"
+  },
+  {
+    "name": "Fibularis group",
+    "side": "L"
+  },
+  {
+    "name": "Fibularis group",
+    "side": "R"
+  },
+  {
+    "name": "Soleus",
+    "side": "L"
+  },
+  {
+    "name": "Soleus",
+    "side": "R"
+  },
+  {
+    "name": "Gastrocnemius (medial head)",
+    "side": "L"
+  },
+  {
+    "name": "Gastrocnemius (medial head)",
+    "side": "R"
+  },
+  {
+    "name": "Gastrocnemius (lateral head)",
+    "side": "L"
+  },
+  {
+    "name": "Gastrocnemius (lateral head)",
+    "side": "R"
+  },
+  {
+    "name": "Brachialis",
+    "side": "L"
+  },
+  {
+    "name": "Brachialis",
+    "side": "R"
+  },
+  {
+    "name": "Biceps brachii",
+    "side": "L"
+  },
+  {
+    "name": "Biceps brachii",
+    "side": "R"
+  },
+  {
+    "name": "Triceps brachii",
+    "side": "L"
+  },
+  {
+    "name": "Triceps brachii",
+    "side": "R"
+  },
+  {
+    "name": "Deltoid",
+    "side": "L"
+  },
+  {
+    "name": "Deltoid",
+    "side": "R"
+  },
+  {
+    "name": "Forearm extensors",
+    "side": "L"
+  },
+  {
+    "name": "Forearm extensors",
+    "side": "R"
+  },
+  {
+    "name": "Forearm flexors",
+    "side": "L"
+  },
+  {
+    "name": "Forearm flexors",
+    "side": "R"
+  },
+  {
+    "name": "Brachioradialis",
+    "side": "L"
+  },
+  {
+    "name": "Brachioradialis",
+    "side": "R"
+  }
+]

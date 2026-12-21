@@ -1,0 +1,719 @@
+[
+  null,
+  {
+    "name": "Skull",
+    "side": null
+  },
+  {
+    "name": "Mandible",
+    "side": null
+  },
+  {
+    "name": "Teeth",
+    "side": null
+  },
+  {
+    "name": "Cervical vertebra C1",
+    "side": null
+  },
+  {
+    "name": "Cervical vertebra C2",
+    "side": null
+  },
+  {
+    "name": "Cervical vertebra C3",
+    "side": null
+  },
+  {
+    "name": "Cervical vertebra C4",
+    "side": null
+  },
+  {
+    "name": "Cervical vertebra C5",
+    "side": null
+  },
+  {
+    "name": "Cervical vertebra C6",
+    "side": null
+  },
+  {
+    "name": "Cervical vertebra C7",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T1",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T2",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T3",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T4",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T5",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T6",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T7",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T8",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T9",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T10",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T11",
+    "side": null
+  },
+  {
+    "name": "Thoracic vertebra T12",
+    "side": null
+  },
+  {
+    "name": "Lumbar vertebra L1",
+    "side": null
+  },
+  {
+    "name": "Lumbar vertebra L2",
+    "side": null
+  },
+  {
+    "name": "Lumbar vertebra L3",
+    "side": null
+  },
+  {
+    "name": "Lumbar vertebra L4",
+    "side": null
+  },
+  {
+    "name": "Lumbar vertebra L5",
+    "side": null
+  },
+  {
+    "name": "Sacrum and coccyx",
+    "side": null
+  },
+  {
+    "name": "Sternum",
+    "side": null
+  },
+  {
+    "name": "Rib 1",
+    "side": "R"
+  },
+  {
+    "name": "Rib 2",
+    "side": "R"
+  },
+  {
+    "name": "Rib 3",
+    "side": "R"
+  },
+  {
+    "name": "Rib 4",
+    "side": "R"
+  },
+  {
+    "name": "Rib 5",
+    "side": "R"
+  },
+  {
+    "name": "Rib 6",
+    "side": "R"
+  },
+  {
+    "name": "Rib 7",
+    "side": "R"
+  },
+  {
+    "name": "Rib 8",
+    "side": "R"
+  },
+  {
+    "name": "Rib 9",
+    "side": "R"
+  },
+  {
+    "name": "Rib 10",
+    "side": "R"
+  },
+  {
+    "name": "Rib 11",
+    "side": "R"
+  },
+  {
+    "name": "Rib 12",
+    "side": "R"
+  },
+  {
+    "name": "Clavicle",
+    "side": "R"
+  },
+  {
+    "name": "Scapula",
+    "side": "R"
+  },
+  {
+    "name": "Hip bone",
+    "side": "R"
+  },
+  {
+    "name": "Humerus",
+    "side": "R"
+  },
+  {
+    "name": "Radius",
+    "side": "R"
+  },
+  {
+    "name": "Ulna",
+    "side": "R"
+  },
+  {
+    "name": "Pisiform",
+    "side": "R"
+  },
+  {
+    "name": "Hamate",
+    "side": "R"
+  },
+  {
+    "name": "Triquetrum",
+    "side": "R"
+  },
+  {
+    "name": "Capitate",
+    "side": "R"
+  },
+  {
+    "name": "Lunate",
+    "side": "R"
+  },
+  {
+    "name": "Trapezoid",
+    "side": "R"
+  },
+  {
+    "name": "Scaphoid",
+    "side": "R"
+  },
+  {
+    "name": "Trapezium",
+    "side": "R"
+  },
+  {
+    "name": "Fifth metacarpal",
+    "side": "R"
+  },
+  {
+    "name": "Little finger proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Little finger middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Little finger distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Fourth metacarpal",
+    "side": "R"
+  },
+  {
+    "name": "Ring finger proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Ring finger middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Ring finger distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Third metacarpal",
+    "side": "R"
+  },
+  {
+    "name": "Middle finger proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Middle finger middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Middle finger distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Second metacarpal",
+    "side": "R"
+  },
+  {
+    "name": "Index finger proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Index finger middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Index finger distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "First metacarpal",
+    "side": "R"
+  },
+  {
+    "name": "Thumb proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Thumb distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Femur",
+    "side": "R"
+  },
+  {
+    "name": "Patella",
+    "side": "R"
+  },
+  {
+    "name": "Tibia",
+    "side": "R"
+  },
+  {
+    "name": "Fibula",
+    "side": "R"
+  },
+  {
+    "name": "Calcaneus",
+    "side": "R"
+  },
+  {
+    "name": "Talus",
+    "side": "R"
+  },
+  {
+    "name": "Navicular",
+    "side": "R"
+  },
+  {
+    "name": "Cuboid",
+    "side": "R"
+  },
+  {
+    "name": "Medial cuneiform",
+    "side": "R"
+  },
+  {
+    "name": "Intermediate cuneiform",
+    "side": "R"
+  },
+  {
+    "name": "Lateral cuneiform",
+    "side": "R"
+  },
+  {
+    "name": "First metatarsal",
+    "side": "R"
+  },
+  {
+    "name": "Big toe proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Big toe distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Second metatarsal",
+    "side": "R"
+  },
+  {
+    "name": "Second toe proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Second toe middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Second toe distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Third metatarsal",
+    "side": "R"
+  },
+  {
+    "name": "Third toe proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Third toe middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Third toe distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Fourth metatarsal",
+    "side": "R"
+  },
+  {
+    "name": "Fourth toe proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Fourth toe middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Fourth toe distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Fifth metatarsal",
+    "side": "R"
+  },
+  {
+    "name": "Little toe proximal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Little toe middle phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Little toe distal phalanx",
+    "side": "R"
+  },
+  {
+    "name": "Rib 1",
+    "side": "L"
+  },
+  {
+    "name": "Rib 2",
+    "side": "L"
+  },
+  {
+    "name": "Rib 3",
+    "side": "L"
+  },
+  {
+    "name": "Rib 4",
+    "side": "L"
+  },
+  {
+    "name": "Rib 5",
+    "side": "L"
+  },
+  {
+    "name": "Rib 6",
+    "side": "L"
+  },
+  {
+    "name": "Rib 7",
+    "side": "L"
+  },
+  {
+    "name": "Rib 8",
+    "side": "L"
+  },
+  {
+    "name": "Rib 9",
+    "side": "L"
+  },
+  {
+    "name": "Rib 10",
+    "side": "L"
+  },
+  {
+    "name": "Rib 11",
+    "side": "L"
+  },
+  {
+    "name": "Rib 12",
+    "side": "L"
+  },
+  {
+    "name": "Clavicle",
+    "side": "L"
+  },
+  {
+    "name": "Scapula",
+    "side": "L"
+  },
+  {
+    "name": "Hip bone",
+    "side": "L"
+  },
+  {
+    "name": "Humerus",
+    "side": "L"
+  },
+  {
+    "name": "Radius",
+    "side": "L"
+  },
+  {
+    "name": "Ulna",
+    "side": "L"
+  },
+  {
+    "name": "Pisiform",
+    "side": "L"
+  },
+  {
+    "name": "Hamate",
+    "side": "L"
+  },
+  {
+    "name": "Triquetrum",
+    "side": "L"
+  },
+  {
+    "name": "Capitate",
+    "side": "L"
+  },
+  {
+    "name": "Lunate",
+    "side": "L"
+  },
+  {
+    "name": "Trapezoid",
+    "side": "L"
+  },
+  {
+    "name": "Scaphoid",
+    "side": "L"
+  },
+  {
+    "name": "Trapezium",
+    "side": "L"
+  },
+  {
+    "name": "Fifth metacarpal",
+    "side": "L"
+  },
+  {
+    "name": "Little finger proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Little finger middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Little finger distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Fourth metacarpal",
+    "side": "L"
+  },
+  {
+    "name": "Ring finger proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Ring finger middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Ring finger distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Third metacarpal",
+    "side": "L"
+  },
+  {
+    "name": "Middle finger proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Middle finger middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Middle finger distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Second metacarpal",
+    "side": "L"
+  },
+  {
+    "name": "Index finger proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Index finger middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Index finger distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "First metacarpal",
+    "side": "L"
+  },
+  {
+    "name": "Thumb proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Thumb distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Femur",
+    "side": "L"
+  },
+  {
+    "name": "Patella",
+    "side": "L"
+  },
+  {
+    "name": "Tibia",
+    "side": "L"
+  },
+  {
+    "name": "Fibula",
+    "side": "L"
+  },
+  {
+    "name": "Calcaneus",
+    "side": "L"
+  },
+  {
+    "name": "Talus",
+    "side": "L"
+  },
+  {
+    "name": "Navicular",
+    "side": "L"
+  },
+  {
+    "name": "Cuboid",
+    "side": "L"
+  },
+  {
+    "name": "Medial cuneiform",
+    "side": "L"
+  },
+  {
+    "name": "Intermediate cuneiform",
+    "side": "L"
+  },
+  {
+    "name": "Lateral cuneiform",
+    "side": "L"
+  },
+  {
+    "name": "First metatarsal",
+    "side": "L"
+  },
+  {
+    "name": "Big toe proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Big toe distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Second metatarsal",
+    "side": "L"
+  },
+  {
+    "name": "Second toe proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Second toe middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Second toe distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Third metatarsal",
+    "side": "L"
+  },
+  {
+    "name": "Third toe proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Third toe middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Third toe distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Fourth metatarsal",
+    "side": "L"
+  },
+  {
+    "name": "Fourth toe proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Fourth toe middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Fourth toe distal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Fifth metatarsal",
+    "side": "L"
+  },
+  {
+    "name": "Little toe proximal phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Little toe middle phalanx",
+    "side": "L"
+  },
+  {
+    "name": "Little toe distal phalanx",
+    "side": "L"
+  }
+]
