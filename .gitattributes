@@ -13,3 +13,5 @@
 *.woff2 binary
 *.ico binary
 *.zip binary
+*.bin binary
+*.woff binary
