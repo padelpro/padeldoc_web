@@ -20,7 +20,7 @@ const steps = [
   },
   {
     title: 'Tick four boxes and upload',
-    body: 'The video goes straight from your browser to our storage. A long match takes a while. If the upload stops, it carries on from where it left off.',
+    body: 'The video goes straight from your browser to our storage. If the upload stops, it carries on where it left off.',
   },
   {
     title: 'Save your remove link',
@@ -54,7 +54,7 @@ export default function Contribute() {
           starts and ends, then the shots. It learns from real club matches that players have tagged by hand.
         </p>
         <p className="text-text/90 leading-relaxed mb-14 max-w-prose">
-          Contributing is optional. The tagger stays free whether you contribute or not.
+          Optional: the tagger stays free either way.
         </p>
 
         <section>

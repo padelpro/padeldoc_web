@@ -7,11 +7,11 @@ import { nearestCard } from './phone'
 // the launch page's other rows. A native row with CSS scroll-snap and nothing else (globals.css .sw-row), each card
 // 88% of the page's column, the next one's edge showing; under it one dot a card, each a 44 px button with the card's
 // own name, the current one marked. Which card is in view is worked from the scroll position (phone.ts nearestCard,
-// the price row's own sum), never from touch events; a dot scrolls the row itself, at once for less motion. Over it,
-// on a phone only, the hint line. From md up the row is a grid, two by two, with no hint and no dots, and none of
-// this runs. The cards are the row's own <li> children, drawn by the page. No words here: the hint and the names are
-// the copy file's.
-export default function SwipeRow({ id, hint, names, children }: { id: string; hint: string; names: string[]; children: ReactNode }) {
+// the price row's own sum), never from touch events; a dot scrolls the row itself, at once for less motion. No hint
+// line over it (CW4, Kevin 20 Dec 2026: the next card's edge and the dots say it swipes). From md up the row is a
+// grid, two by two, with no dots, and none of this runs. The cards are the row's own <li> children, drawn by the page.
+// No words here: the names are the copy file's.
+export default function SwipeRow({ id, names, children }: { id: string; names: string[]; children: ReactNode }) {
   const row = useRef<HTMLUListElement>(null)
   const [at, setAt] = useState(0)
   const cards = (r: HTMLElement) => Array.from(r.children).filter((c): c is HTMLElement => c instanceof HTMLElement)
@@ -40,8 +40,7 @@ export default function SwipeRow({ id, hint, names, children }: { id: string; hi
 
   return (
     <>
-      <p data-swipe-hint={id} className="md:hidden text-[15px] leading-snug text-lp-muted">{hint}</p>
-      <ul ref={row} data-swipe-row={id} className="sw-row relative mt-3 md:mt-0 md:grid md:grid-cols-2 md:gap-4">{children}</ul>
+      <ul ref={row} data-swipe-row={id} className="sw-row relative md:grid md:grid-cols-2 md:gap-4">{children}</ul>
       <div data-swipe-dots={id} className="md:hidden mt-1 flex justify-center">
         {names.map((n, i) => (
           <button key={n} type="button" data-swipe-dot={i} aria-label={n} aria-current={i === at ? 'true' : undefined} onClick={() => show(i)}

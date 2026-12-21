@@ -1,5 +1,5 @@
 {
-  "subline": "A community where padel players come together, learn from each other and help the game grow.",
+  "subline": "Where padel players and coaches learn from each other.",
   "learnMore": "Learn more",
   "promises": {
     "_about": "Kevin's two promise lines (specs/player-journey-spec.md 1.4, decided 8 Nov 2026), under the hero question, coach first. Each block's photo is Kevin's own (public/photos/, with the written OK of everyone in it); until then a marked box in dev and a plain band live.",
@@ -41,7 +41,7 @@
   },
   "pillars": {
     "_about": "The pillars band (spec 1.2 and 5): six parts of the game, each naming the tools under it. The line above is a Proposal (spec 8.2).",
-    "line": "Every part of your game, in one place.",
+    "line": "Every part of your game.",
     "tiles": [
       { "id": "technical", "name": "Technical", "line": "How each shot is hit", "tools": "Technique Analyser, clips, rackets" },
       { "id": "tactical", "name": "Tactical", "line": "Where, when and which shot", "tools": "Tactics Board, Match Tagger" },
