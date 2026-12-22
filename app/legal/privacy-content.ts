@@ -3,6 +3,11 @@
 // Written from an audit of what the code actually stores, not from a template. Version 1 is a first draft
 // for an expert to review, so every claim here should be true of the code on the day it is published.
 //
+// Version 22.2 (Kevin, 22 Dec 2026) follows LOGIN1 (padel-share-api 0156, signin.js, accountKeys.js): Settings lists the
+// devices signed in; an approval's or the admin's link lasts 7 days; a cancelled key's hash is kept 90 days with no account
+// beside it (dead_keys, deleted by the nightly job); the old address gets a link that undoes a change, 7 days; an email set
+// by an admin is logged. One paragraph under "If you sign in by email", and the version line. DRAFT FOR EXPERT REVIEW, as
+// every version.
 // Version 22.1 (Kevin, 26 Nov 2026): a private page link no longer shows or sends the messages (padel-share-api
 // b27b757, messages private: /v1/player-view/:viewCode/messages answers 404 for every verb). One sentence in Messages
 // between you and your coach, and the version line. DRAFT FOR EXPERT REVIEW, as every version.
@@ -169,7 +174,7 @@
 // - Anthropic as a processor for draw reading: its retention period under the API terms, and the US transfer wording;
 // - anonymous posts: the admin can see the author.
 
-export const VERSION = 'Version 22.1, 26 November 2026'
+export const VERSION = 'Version 22.2, 22 December 2026'
 export const CONTACT = 'hello@padelpro.ie'
 
 export type Block =
@@ -207,7 +212,7 @@ export const sections: Section[] = [
       p('Legal basis: our legitimate interest in running the sites securely and knowing roughly how many people use them.'),
 
       h3('If you sign in by email or get email alerts'),
-      p('If your account has an email address you can sign in with it: we email you a link that works once and for 15 minutes, and opening it gives that device its own key for 90 days. We keep a one-way hash of each device key, a short label such as “Chrome on Windows” (worked out from your browser, never stored in full), and when it was last used. Signing out on a device cancels its key, and Settings shows where you are signed in so you can sign out any other device. An address you add or change is confirmed by a link before it is used. When it changes we email the old address a link that puts it back, which works once and for 7 days. If we set an email on your account for you, we log which of us did it and when.'),
+      p('If your account has an email address you can sign in with it: we email you a link that works once and for 15 minutes, and opening it gives that device its own key for 90 days. We keep a one-way hash of each device key, a short label such as “Chrome on Windows” (worked out from your browser, never stored in full), and when it was last used. If we approve your account or set an email on it for you, that link works once and for 7 days. Signing out on a device cancels its key, and Settings shows where you are signed in so you can sign out any other device. We keep a hash of a cancelled key for 90 days, with no name on it, so an old device can’t lock you out. An address you add or change is confirmed by a link before it is used. When it changes we email the old address a link that puts it back, which works once and for 7 days. If we set an email on your account for you, we log which of us did it and when.'),
       p('If you turn on email alerts, the same things you would get as a phone alert also come by email: one email at most every ten minutes, listing everything since the last. If you watch anything in Community or the Marketplace, a daily summary email is also on unless you turn it off. Each email has a link that turns them off. We keep a copy of what we sent for seven days, in case it needs to be sent again.'),
       p('Legal basis: providing the sign-in and the alerts you asked for.'),
 
@@ -617,6 +622,7 @@ export const sections: Section[] = [
       p('Version 21 (9 November 2026) says that an academy’s staff see your niggles only with your yes to the academy and your niggles consent with your own coach, whatever you share of your check-ins, and that withdrawing either, or setting your check-ins with your coach to Nothing, withdraws your yes until you say yes again. This version is a draft for expert review.'),
       p('Version 22 (10 November 2026) adds season plans: what we keep, what we build them from, the 18 or over rule and the coach’s tick, who sees them, and what happens when you leave an academy or delete your account. It also adds the Padel Doc watch app: the live score it can send and the usage totals we count, with each install’s record deleted after 12 months without use. And it adds habits: what we keep, who sees them and at what level, your coach’s habits and Hide this, the Today card, 18 and over, 24 months, and how to turn them off, download or delete them. This version is a draft for expert review.'),
       p('Version 22.1 (26 November 2026): a private page link no longer shows or sends your messages with your coach; they are only on your account. This version is a draft for expert review.'),
+      p('Version 22.2 (22 December 2026) adds to signing in by email: Settings shows where you are signed in, a link we send when we approve your account or set an email on it lasts 7 days, a hash of a cancelled key is kept for 90 days, and a changed email can be put back from the old address for 7 days. This version is a draft for expert review.'),
     ],
   },
 ]
