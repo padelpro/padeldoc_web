@@ -59,6 +59,8 @@ export type Row = { tool: string; name: string; holds: string; lasts: string }
 const until = 'Until you clear site data'
 export const rows: Row[] = [
   { tool: 'All tools', name: 'pc_vtag_coachkey', holds: 'What keeps you signed in on this device: a key of its own.', lasts: 'Until you sign out or clear site data' },
+  { tool: 'All tools', name: 'pc_accounts', holds: 'When more than one account is saved on this device: each one’s name, whether it is a player or a coach, and what keeps it signed in here. At most 4.', lasts: 'Until you sign out of that account or clear site data' },
+  { tool: 'All tools', name: 'pc_acctpark_*', holds: 'The unsaved work of an account you switched away from on this device: the same things the tools below keep, put aside until you open that account again.', lasts: 'Until you open that account here again or clear site data' },
   { tool: 'All tools', name: 'pc_key_swaps, pc_key_done', holds: 'Used once to give this device a key of its own in place of an older one, and a short mark that it is done.', lasts: 'Until the next page you open; the mark until you clear site data' },
   { tool: 'All tools', name: 'pc_key_refused', holds: 'A short mark of a sign-in that no longer works, so this device stops trying it. Never the key itself.', lasts: 'It stops counting after 24 hours, and goes when you next open a tool' },
   { tool: 'All tools', name: 'pc_current_player', holds: 'The player you last picked in the coach bar.', lasts: until },
