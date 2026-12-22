@@ -16,8 +16,14 @@ function store(o: Record<string, string>) {
 const j = JSON.stringify
 
 test('what Sign out clears: the tools\' own names, and the saved accounts', () => {
-  assert.deepEqual([...CLEARED], ['pc_vtag_coachkey', 'pc_club_key', 'pc_club_pick', 'pc_current_player', 'pc_accounts'])
+  assert.deepEqual([...CLEARED], ['pc_vtag_coachkey', 'pc_club_key', 'pc_club_pick', 'pc_current_player', 'pc_accounts', 'pc_key_swaps', 'pc_key_done'])
   assert.equal(SIGN_OUT_PATH, '/v1/signin/session')
+})
+
+test('LOGIN1: a device key still waiting to take an old key\'s place is revoked and cleared too', () => {
+  const s = store({ pc_vtag_coachkey: j(K), pc_key_swaps: j([{ from: K, to: S }, null, { from: C }]), pc_key_done: j(['abc>def']) })
+  assert.deepEqual(signOutHere(s), [K, S])
+  assert.deepEqual(s.names(), [])
 })
 
 test('one account: its key is found, everything of the sign-in goes, the rest of the device stays', () => {

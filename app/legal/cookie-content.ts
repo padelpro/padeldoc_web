@@ -58,7 +58,8 @@ export type Row = { tool: string; name: string; holds: string; lasts: string }
 
 const until = 'Until you clear site data'
 export const rows: Row[] = [
-  { tool: 'All tools', name: 'pc_vtag_coachkey', holds: 'Your coach or player key, so you paste it once; or the key this device got from an email sign-in.', lasts: 'Until you press Forget key or sign out, or clear site data' },
+  { tool: 'All tools', name: 'pc_vtag_coachkey', holds: 'What keeps you signed in on this device: a key of its own.', lasts: 'Until you sign out or clear site data' },
+  { tool: 'All tools', name: 'pc_key_swaps, pc_key_done', holds: 'Used once to give this device a key of its own in place of an older one, and a short mark that it is done.', lasts: 'Until the next page you open; the mark until you clear site data' },
   { tool: 'All tools', name: 'pc_current_player', holds: 'The player you last picked in the coach bar.', lasts: until },
   { tool: 'All tools', name: 'pc_tooltips, pc_help_seen_*, pc_tour_seen_*', holds: 'Whether you have seen the help and tour; tooltip preference.', lasts: until },
   { tool: 'Match Tracker', name: 'pc_roster, pc_live, pc_index, pc_match_*', holds: 'Your player names, the match in progress and saved matches.', lasts: until },
@@ -75,7 +76,7 @@ export const rows: Row[] = [
   { tool: 'Match Tagger', name: 'pc_vtag_listorder, pc_vtag_clipmode, pc_vtag_quickhidden, pc_vtag_defaultpanel, pc_vtag_betanotice', holds: 'Display preferences.', lasts: until },
   { tool: 'Match Tagger', name: 'pc_vtag_contribute (session storage)', holds: 'Progress of a video contribution upload so it can resume, including its remove token.', lasts: 'Until you close the tab' },
   { tool: 'Coach and player pages', name: 'pd_alerts_notnow, pd_me_alerts_notnow', holds: 'That you said Not now to alerts.', lasts: until },
-  { tool: 'Box League', name: 'pc_club_key, pc_club_pick', holds: 'Your club key and the club you last opened.', lasts: 'Until you sign out or clear site data' },
+  { tool: 'Box League', name: 'pc_club_key, pc_club_pick', holds: 'What keeps your club signed in on this device, and the club you last opened.', lasts: 'Until you sign out or clear site data' },
   { tool: 'Box League', name: 'pd_league_member', holds: 'Your private player link, so your page opens without the link.', lasts: until },
   { tool: 'Box League', name: 'pd_league_alerts_notnow, pd_import_map_*', holds: 'That you said Not now to alerts; which spreadsheet columns you matched when importing members (headings only).', lasts: until },
 ]
