@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { storedKey, roleOf, firstName, HOME, type Role } from './signed-in'
+import { wasRefused, noteRefusal } from './refused'
 import { signOutAndGoHome } from './sign-out'
 import { WORKER } from './worker-url'
 import { BTN_PRIMARY, BTN_ON_NAVY } from './ui'
@@ -19,11 +20,13 @@ function whoIsIn(): Promise<Who> {
   if (pending) return pending
   pending = (async (): Promise<Who> => {
     const found = storedKey((n) => window.localStorage.getItem(n))
-    if (!found) return { phase: 'out' }
+    // A key the Worker has refused isn't sent again on every page (refused.ts, Kevin 22 Dec 2026).
+    if (!found || wasRefused(window.localStorage, found.key)) return { phase: 'out' }
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
     try {
       const res = await fetch(ME_URL, { headers: { 'X-Coach-Key': found.key }, signal: controller.signal })
+      if (res.status === 403) noteRefusal(window.localStorage, found.key, 403, await res.json().catch(() => null))
       if (!res.ok) return { phase: 'out' }   // a refused key, or the Worker down: the visitor's links, as before
       const me: unknown = await res.json()
       const role = roleOf(me, found.slot)
