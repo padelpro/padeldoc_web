@@ -1,8 +1,11 @@
 // Sign out from the home page (TW8, Kevin 6 Dec 2026): the same sign-out as the tools' menu (padel-coach-src
 // src/coach/session.js signOut), so the home page ends signed out. The keys leave this device (the tools' key, the
 // club's key, the club last opened, the coach's current player), and each is revoked on the account by the Worker's own
-// sign-out route (DELETE /v1/signin/session, the key in X-Coach-Key; an approval key is never revoked there), fire and
-// forget: the device is signed out whether or not the Worker answers.
+// sign-out route (DELETE /v1/signin/session, the key in X-Coach-Key; an account's original key is never revoked there),
+// fire and forget: the device is signed out whether or not the Worker answers.
+// LOGIN1 (Kevin 22 Dec 2026): a device key made for an old long key waits in pc_key_swaps until the tools' next page load
+// (padel-coach-src src/coach/keySwap.js). It is a good key, so it is revoked and cleared here too; pc_key_done is only
+// marks of keys, and goes with them.
 // More than one account saved on this device (the admin's switcher, src/coach/accounts.js pc_accounts): the menu then
 // has "Sign out of this account" (which opens the next one) and "Sign out of all". Only the second ends signed out, so
 // that is what Sign out is here: every saved key revoked and the list cleared. Each account's parked drafts stay on the
@@ -15,7 +18,9 @@ import { KEY_SLOTS } from './signed-in.ts'
 export const CLUB_PICK = 'pc_club_pick'
 export const CURRENT_PLAYER = 'pc_current_player'
 export const ACCOUNTS = 'pc_accounts'
-export const CLEARED: readonly string[] = [KEY_SLOTS.tools, KEY_SLOTS.club, CLUB_PICK, CURRENT_PLAYER, ACCOUNTS]
+export const KEY_SWAPS = 'pc_key_swaps'   // keySwap.js SWAPS_KEY: [{ from, to }]
+export const KEY_DONE = 'pc_key_done'     // keySwap.js DONE_KEY
+export const CLEARED: readonly string[] = [KEY_SLOTS.tools, KEY_SLOTS.club, CLUB_PICK, CURRENT_PLAYER, ACCOUNTS, KEY_SWAPS, KEY_DONE]
 export const SIGN_OUT_PATH = '/v1/signin/session'
 
 export type Store = { getItem: (name: string) => string | null; removeItem: (name: string) => void }
@@ -28,7 +33,7 @@ function json(store: Store, name: string): unknown {
 }
 const keyOf = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null)
 
-// Every account key on this device, each once: the tools' slot, the club's, then each saved account's.
+// Every account key on this device, each once: the tools' slot, the club's, each saved account's, then each waiting swap's.
 export function keysOnDevice(store: Store): string[] {
   const out: string[] = []
   const add = (v: unknown) => { const k = keyOf(v); if (k && !out.includes(k)) out.push(k) }
@@ -36,6 +41,8 @@ export function keysOnDevice(store: Store): string[] {
   add(json(store, KEY_SLOTS.club))
   const saved = json(store, ACCOUNTS)
   if (Array.isArray(saved)) for (const a of saved) if (a && typeof a === 'object') add((a as { key?: unknown }).key)
+  const swaps = json(store, KEY_SWAPS)
+  if (Array.isArray(swaps)) for (const x of swaps) if (x && typeof x === 'object') add((x as { to?: unknown }).to)
   return out
 }
 
