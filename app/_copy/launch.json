@@ -1,7 +1,7 @@
 {
   "_about": "The launch landing page (padel-coach-src specs/launch-1-scope.md, Kevin 13 Nov 2026; the new look LP1, Kevin 30 Nov 2026), the home page since LH1 (Kevin 2 Dec 2026; site.ts LAUNCH_HOME), and still at /preview/launch, never indexed. \"meta\" is the home page's title, description and share card words. \"headline\" is the number of the one shown: Kevin chose 2 on 14 Nov 2026, and LP1's brief gave the fifth on 30 Nov 2026. Change that one number to change it. Every word on the page is here.",
   "meta": {
-    "title": "The Padel Doc: the padel platform for coaches and their players",
+    "title": "The Padel Doc: the padel coaching ecosystem",
     "description": "You and your coach on the same page. Your matches, clips and plans in one place. Free for players. Coaches get 28 days free.",
     "imageAlt": "The Padel Doc"
   },
@@ -16,7 +16,7 @@
     "You and your coach on the same page.\nOn and off court."
   ],
   "hero": {
-    "category": "The padel platform for coaches and their players",
+    "category": "The padel coaching ecosystem for coaches and players",
     "line": "Your matches, clips and plans, shared with your coach.",
     "photoAlt": "Two padel players on an indoor blue court, one low at the net for a volley and her partner ready behind her"
   },
