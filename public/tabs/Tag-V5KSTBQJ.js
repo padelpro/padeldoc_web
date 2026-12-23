@@ -1,0 +1,1 @@
+import{v as a,w as b,x as c,y as d}from"./chunk-V6XHUBCG.js";import"./chunk-HB46VJWY.js";import"./chunk-AELR2XYR.js";import"./chunk-BRUDJSWR.js";export{d as BlockNotes,b as BlockTag,a as PaidDot,c as tagLabel};
