@@ -45,7 +45,7 @@ test('the Beta line: a small tag and Kevin\'s exact words under the scoring line
 // LP1: the page as Kevin's brief has it, every word pinned (the old role buttons and two rows went with the old look).
 test('the whole page, top to bottom, in Kevin\'s words', () => {
   assert.deepEqual(copy.hero, {
-    category: 'The padel platform for coaches and their players',
+    category: 'The padel coaching ecosystem for coaches and players',
     line: 'Your matches, clips and plans, shared with your coach.',
     photoAlt: copy.hero.photoAlt,
   })
@@ -273,7 +273,7 @@ test('the hero photo: AVIF and JPEG at 800, 1350 and 2560 wide, eager and high p
 test('LH1: / has the launch page\'s title, description and share card, no em dashes, indexable and in the sitemap', async () => {
   const { homeMetadata } = await import('./launch.ts')
   assert.deepEqual(copy.meta, {
-    title: 'The Padel Doc: the padel platform for coaches and their players',
+    title: 'The Padel Doc: the padel coaching ecosystem',
     description: 'You and your coach on the same page. Your matches, clips and plans in one place. Free for players. Coaches get 28 days free.',
     imageAlt: 'The Padel Doc',
   })
@@ -285,6 +285,7 @@ test('LH1: / has the launch page\'s title, description and share card, no em das
   assert.equal(m.openGraph.title, copy.meta.title)
   assert.equal(m.openGraph.description, copy.meta.description)
   assert.deepEqual(m.openGraph.images, [{ url: '/og.png', width: 1200, height: 630, alt: 'The Padel Doc' }])
+  assert.equal(m.twitter.title, copy.meta.title)
   assert.equal(m.twitter.description, copy.meta.description)
   assert.ok(!('robots' in m), 'never noindex')
   const page = read('./page.tsx')
